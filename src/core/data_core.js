@@ -146,7 +146,7 @@ export const ENEMIES = {
     souls: 70, bodyW: 46, bodyH: 96, guard: false, ranged: false, mini: true,
     attacks: [
       { id: 'slash', windup: 0.55, active: 0.12, recovery: 0.70, dmg: 18, reach: 96, lunge: 20 },
-      { id: 'charge', windup: 0.60, active: 0.30, recovery: 0.85, dmg: 22, reach: 54, lunge: 0, dash: 460 },
+      { id: 'charge', windup: 0.60, active: 0.30, recovery: 0.85, dmg: 22, reach: 54, lunge: 0, dash: 520 },
     ],
   },
   boss: {
@@ -156,7 +156,7 @@ export const ENEMIES = {
     attacks: {
       sweep: { id: 'sweep', windup: 0.55, active: 0.16, recovery: 0.62, dmg: 24, reach: 150, lunge: 24 },
       slam: { id: 'slam', windup: 0.72, active: 0.14, recovery: 0.80, dmg: 30, reach: 100, lunge: 10, shockwave: { dmg: 20, speed: 340, range: 560, h: 44 } },
-      sweep2: { id: 'sweep2', windup: 0.42, active: 0.14, recovery: 0.42, dmg: 22, reach: 150, lunge: 20 },
+      sweep2: { id: 'sweep2', windup: 0.44, active: 0.14, recovery: 0.44, dmg: 22, reach: 150, lunge: 20 },
       rain: { id: 'rain', windup: 0.65, active: 0.10, recovery: 0.55, dmg: 20, reach: 0, lunge: 0, rain: { count: 3, radius: 34 } },
     },
   },
