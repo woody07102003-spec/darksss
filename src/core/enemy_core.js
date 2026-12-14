@@ -101,21 +101,21 @@ export class Enemy {
       });
     }
     if (spec.shockwave) {
+      // frontal ground wave only: rolling through the slam and punishing the back is the intended answer
       const sw = spec.shockwave;
-      for (const dir of [this.facing, -this.facing]) {
-        ctx.spawnProjectile({
-          owner: 'enemy', kind: 'shockwave', sourceId: this.id,
-          x: this.x + dir * 46, y: 22, vx: dir * sw.speed, dmg: sw.dmg, range: sw.range,
-          w: 34, h: sw.h, kb: 18, pierce: true,
-        });
-      }
+      const dir = this.facing;
+      ctx.spawnProjectile({
+        owner: 'enemy', kind: 'shockwave', sourceId: this.id,
+        x: this.x + dir * 46, y: 22, vx: dir * sw.speed, dmg: sw.dmg, range: sw.range,
+        w: 34, h: sw.h, kb: 18, pierce: true,
+      });
     }
     if (spec.rain) {
       const cols = atk.columns || [];
       for (const c of cols) {
         const dmg = spec.dmg;
         if (Math.abs(ctx.player.x - c) <= spec.rain.radius) {
-          ctx.player.hurt(dmg, { fromX: c, kb: 6, bounds: ctx.bounds });
+          ctx.player.hurt(dmg, { fromX: c, kb: 6, bounds: ctx.bounds, reason: 'rain' });
         }
       }
       this.emit('enemyRain', { id: this.id, columns: cols, radius: spec.rain.radius, dmg: spec.dmg });
@@ -128,7 +128,7 @@ export class Enemy {
     const box = meleeBox(this.x, this.facing, 6, spec.reach, 2, 68);
     if (rectsOverlap(box, bodyBox(player, PLAYER.bodyW, PLAYER.bodyH))) {
       this.attack.hitDone = true;
-      player.hurt(spec.dmg, { fromX: this.x, kb: spec.dmg >= 20 ? 18 : 12, bounds: ctx.bounds });
+      player.hurt(spec.dmg, { fromX: this.x, kb: spec.dmg >= 20 ? 18 : 12, bounds: ctx.bounds, reason: `melee:${this.type}` });
       this.emit('enemyHitLanded', { id: this.id, attack: this.attack.id, x: this.x, dmg: spec.dmg });
     }
   }
@@ -206,8 +206,11 @@ export class Enemy {
   thinkWarden(dt, ctx, dist, dx) {
     const def = this.def;
     const speed = this.moveSpeed();
-    // after a slash, step back to create room for a charge
-    if (this.lastAttack === 'slash' && dist < 150) {
+    // after a slash, step back to create room for a charge — only if the wall is not right behind
+    const b = ctx.bounds || this.bounds || { minX: 0, maxX: 1e6 };
+    const pad = Math.max(18, def.bodyW * 0.5);
+    const roomBehind = this.x - this.facing * 110 > b.minX + pad && this.x - this.facing * 110 < b.maxX - pad;
+    if (this.lastAttack === 'slash' && dist < 150 && roomBehind) {
       this.moveBy(-this.facing * speed * 1.15 * dt, ctx);
       this.state = 'chase';
       return false;
@@ -315,8 +318,18 @@ export class Enemy {
       res.blocked = true;
       this.hurtFlash = 0.12;
       this.hp = Math.max(0, this.hp - res.applied);
-      if (this.hp <= 0) this.die(hit);
-      else this.emit('enemyHurt', { id: this.id, enemyType: this.type, x: this.x, hp: this.hp, dmg: res.applied, blocked: true, guardBroken: false, heavy: false });
+      if (this.hp <= 0) { this.die(hit); return res; }
+      // blocked hits still hammer the guard: enough of them break the sentinel's stance
+      this.poise -= (hit.poise || 0);
+      if (this.poise <= 0) {
+        this.poise = this.poiseMax;
+        this.staggerDur = this.def.staggerDur ?? 0.45;
+        this.state = 'stagger';
+        this.st = 0;
+        this.attack = null;
+        res.staggered = true;
+      }
+      this.emit('enemyHurt', { id: this.id, enemyType: this.type, x: this.x, hp: this.hp, dmg: res.applied, blocked: true, guardBroken: false, heavy: false, staggered: res.staggered });
       return res;
     }
     if (guarding && hit.heavy) res.guardBroken = true;

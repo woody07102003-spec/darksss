@@ -74,6 +74,7 @@ export class Run {
     this.deaths = 0;
     this.damageDealt = 0;
     this.damageTaken = 0;
+    this.damageBy = {};
     this.biomesCleared = 0;
     this.earnedAshes = 0;
     this.victory = false;
@@ -150,6 +151,7 @@ export class Run {
         ? new Enemy('warden', s.x, { hpScale: wardenScale })
         : new Enemy(s.type, s.x, { hpScale: enemyScale });
       e.awake = true;
+      e.engaged = true; // the cell is locked: everyone in the arena joins the fight
       e.facing = e.x > this.player.x ? -1 : 1;
       this.enemies.push(e);
       if (s.type === 'warden') this.boss = e;
@@ -194,6 +196,7 @@ export class Run {
     if (this.phase === 'card' || this.phase === 'runOver' || this.phase === 'victory') return events;
 
     const p = this.player;
+    p.emit = emit; // enemies call player.hurt() during their update, before player.update()
     const arena = this.arena;
 
     if (this.phase === 'dying') {
@@ -246,6 +249,7 @@ export class Run {
         this.projectiles.push({ ...ev, x0: ev.x, t: 0, dead: false, hitIds: [] });
       } else if (ev.type === 'playerHurt') {
         this.damageTaken += ev.amount;
+        this.damageBy[ev.reason] = (this.damageBy[ev.reason] || 0) + ev.amount;
         this.applyThorns(ev);
       } else if (ev.type === 'enemyKilled') {
         this.onEnemyKilled(ev, emit);
@@ -410,15 +414,15 @@ export class Run {
     for (const h of this.arena.hazards) {
       const st = hazardState(h, this.arenaTime);
       if (h.type === 'spikes') {
-        if (p.x + 12 > h.x && p.x - 12 < h.x + h.w && this.hazardCooldown <= 0) {
+        if (p.x + 6 > h.x && p.x - 6 < h.x + h.w && this.hazardCooldown <= 0) {
           this.hazardCooldown = 0.7;
-          p.hurt(14, { fromX: p.x + this.player.facing * 0.01 + 0.5, kb: 16, bounds });
+          p.hurt(14, { fromX: p.x + 0.5, kb: 16, bounds, reason: 'hazard:spikes' });
           emit('hazardHit', { kind: 'spikes', x: p.x });
         }
       } else if (h.type === 'saw') {
         if (Math.abs(p.x - st.x) < h.r + 8 && this.hazardCooldown <= 0) {
           this.hazardCooldown = 0.8;
-          p.hurt(16, { fromX: st.x, kb: 20, bounds });
+          p.hurt(16, { fromX: st.x, kb: 20, bounds, reason: 'hazard:saw' });
           emit('hazardHit', { kind: 'saw', x: st.x });
         }
       } else if (h.type === 'press') {
@@ -427,7 +431,7 @@ export class Run {
           this.pressCycles[h.x] = st.cycle;
           emit('pressSlam', { x: cx, w: h.w });
           if (Math.abs(p.x - cx) <= h.w / 2 + 8) {
-            p.hurt(22, { fromX: cx, kb: 14, bounds });
+            p.hurt(22, { fromX: cx, kb: 14, bounds, reason: 'hazard:press' });
             emit('hazardHit', { kind: 'press', x: cx });
           }
         }
@@ -460,7 +464,7 @@ export class Run {
           if (!pr.pierce) { pr.dead = true; break; }
         }
       } else if (!p.dead && rectsOverlap(box, bodyBox(p, PLAYER.bodyW, PLAYER.bodyH))) {
-        p.hurt(pr.dmg, { fromX: pr.x - Math.sign(pr.vx) * 40, kb: pr.kb || 10, bounds });
+        p.hurt(pr.dmg, { fromX: pr.x - Math.sign(pr.vx) * 40, kb: pr.kb || 10, bounds, reason: `projectile:${pr.kind}` });
         emit('projectileHitPlayer', { kind: pr.kind, x: pr.x });
         pr.dead = true;
       }

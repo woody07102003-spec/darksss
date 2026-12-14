@@ -16,7 +16,7 @@ export const PLAYER = {
   flaskWindup: 0.45,
   flaskHealAt: 0.35,
   flaskRecovery: 0.35,
-  roll: { cost: 20, dur: 0.36, iframeStart: 0.03, iframeEnd: 0.23, dist: 132, recovery: 0.08 },
+  roll: { cost: 20, dur: 0.36, iframeStart: 0.03, iframeEnd: 0.24, dist: 132, recovery: 0.08 },
   hurtStun: 0.28,
   invulnAfterHit: 0.35,
   heavyMaxCharge: 0.9,
@@ -168,21 +168,21 @@ export const BIOMES = [
     pool: ['husk', 'sentinel'], hazardWeights: { spikes: 3, saw: 2, press: 1 },
     accent: '#19d9ff', accent2: '#ff2bd6', glow: '#8fe9ff',
     bg: ['#06121a', '#10242e', '#213743'], fog: '#1c3e4c',
-    bossName: 'ПЕПЕЛЬНЫЙ ЗВОНАРЬ · ХОЛОДНЫЙ ЦЕХ', bossHp: 520,
+    bossName: 'ПЕПЕЛЬНЫЙ ЗВОНАРЬ · ХОЛОДНЫЙ ЦЕХ', bossHp: 300,
   },
   {
     key: 'foundry', name: 'РЖАВАЯ ПЛАВИЛЬНЯ', arenaCount: 5,
     pool: ['husk', 'sentinel', 'spitter'], hazardWeights: { spikes: 2, saw: 3, press: 2 },
     accent: '#ff7a1a', accent2: '#ffd84a', glow: '#ffb066',
     bg: ['#140c08', '#2a1710', '#452416'], fog: '#5a2c14',
-    bossName: 'ПЕПЕЛЬНЫЙ ЗВОНАРЬ · ПЛАВИЛЬНЯ', bossHp: 640,
+    bossName: 'ПЕПЕЛЬНЫЙ ЗВОНАРЬ · ПЛАВИЛЬНЯ', bossHp: 380,
   },
   {
     key: 'core', name: 'НЕОНОВЫЙ ХРАМ-ЯДРО', arenaCount: 5,
     pool: ['husk', 'sentinel', 'spitter', 'hound'], hazardWeights: { spikes: 2, saw: 2, press: 3 },
     accent: '#b24bff', accent2: '#35ff6b', glow: '#d9a6ff',
     bg: ['#0c0716', '#1d1133', '#33205a'], fog: '#3a2266',
-    bossName: 'ПЕПЕЛЬНЫЙ ЗВОНАРЬ · ХРАМ-ЯДРО', bossHp: 780,
+    bossName: 'ПЕПЕЛЬНЫЙ ЗВОНАРЬ · ХРАМ-ЯДРО', bossHp: 460,
   },
 ];
 

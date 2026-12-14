@@ -15,7 +15,7 @@ export function validateArena(a) {
   if (!Array.isArray(a.hazards) || !Array.isArray(a.spawns) || !Array.isArray(a.platforms)) return false;
   for (const h of a.hazards) {
     if (h.type === 'spikes') {
-      if (!(h.x >= MIN_HAZARD_X && h.x + h.w <= a.width - ARENA_MARGIN && h.w >= 60 && h.w <= 140)) return false;
+      if (!(h.x >= MIN_HAZARD_X && h.x + h.w <= a.width - ARENA_MARGIN && h.w >= 50 && h.w <= 120)) return false;
     } else if (h.type === 'saw') {
       if (!(h.x1 >= MIN_HAZARD_X && h.x2 <= a.width - ARENA_MARGIN && h.x2 > h.x1 && h.r >= 20 && h.r <= 34 && h.speed > 0)) return false;
     } else if (h.type === 'press') {
@@ -57,8 +57,8 @@ function weightedPick(rng, weights) {
 function makeHazard(rng, type, x, arenaWidth) {
   const maxX = arenaWidth - ARENA_MARGIN;
   if (type === 'spikes') {
-    const w = Math.min(rng.int(70, 130), maxX - x);
-    if (w < 60) return null;
+    const w = Math.min(rng.int(55, 75), maxX - x);
+    if (w < 50) return null;
     return { type: 'spikes', x, w };
   }
   if (type === 'saw') {

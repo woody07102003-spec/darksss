@@ -168,7 +168,7 @@ export class Player {
     const kb = opts.kb ?? 10;
     const dir = this.x >= fromX ? 1 : -1;
     this.x = this.clampX(this.x + dir * kb, opts.bounds);
-    this.emit('playerHurt', { amount: applied, hp: this.hp, x: this.x });
+    this.emit('playerHurt', { amount: applied, hp: this.hp, x: this.x, reason: opts.reason || 'unknown' });
     return { applied, killed: false };
   }
 

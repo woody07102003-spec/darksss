@@ -97,8 +97,9 @@ test('sentinel blocks frontal light hits, heavy breaks its guard, backstabs go t
   assert.equal(light.applied, 4);
   assert.equal(s.hp, 78 - 4);
   assert.notEqual(s.state, 'stagger');
-  // non-heavy hits never break the guard from the front
-  s.takeHit({ dmg: 20, poise: 60, kb: 70, heavy: false, fromX: 440 });
+  // a single blocked hit does not break the guard
+  const second = s.takeHit({ dmg: 20, poise: 10, kb: 70, heavy: false, fromX: 440 });
+  assert.equal(second.blocked, true);
   assert.notEqual(s.state, 'stagger');
   // heavy breaks guard and staggers
   const heavy = s.takeHit({ dmg: 30, poise: 50, kb: 200, heavy: true, fromX: 440 });
@@ -111,6 +112,15 @@ test('sentinel blocks frontal light hits, heavy breaks its guard, backstabs go t
   const back = s2.takeHit({ dmg: 20, poise: 10, kb: 70, heavy: false, fromX: 560 });
   assert.equal(back.blocked, false);
   assert.equal(back.applied, 20);
+});
+
+test('blocked light hits erode the sentinel guard until its poise breaks', () => {
+  const s = new Enemy('sentinel', 500);
+  let last = null;
+  for (let i = 0; i < 5; i++) last = s.takeHit({ dmg: 12, poise: 10, kb: 70, heavy: false, fromX: 440 });
+  assert.equal(last.blocked, true);
+  assert.equal(s.state, 'stagger', 'fifth blocked hit breaks the stance');
+  assert.equal(s.hp, 78 - 5 * 2, 'blocked hits still chip damage');
 });
 
 test('poise: first light hit does not stagger a husk, the second one does', () => {
