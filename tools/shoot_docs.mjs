@@ -37,7 +37,7 @@ await page.addInitScript(() => {
     localStorage.setItem('darksss-meta-v1', JSON.stringify({
       version: 1, ashes: 480,
       upgrades: { hp: 0, stamina: 0, flask: 0, ember: 0, edge: 0 },
-      unlockedWeapons: ['ember_blade', 'ash_repeater'], selectedWeapon: 'ember_blade',
+      unlockedWeapons: ['ember_blade'], selectedWeapon: 'ember_blade',
       stats: { runs: 0, wins: 0, bestBiome: 0, kills: 0, deaths: 0, totalSouls: 0, totalAshes: 0, bestTime: 0 },
       audio: { music: 0.55, sfx: 0.8 },
     }));
@@ -49,6 +49,8 @@ page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 
 let shotCount = 0;
 const shot = async (name) => {
+  // QA fast-forward skips per-frame canvas draws; paint the current frame on demand before capturing.
+  await page.evaluate(() => { if (window.__darksss && window.__darksss.renderNow) window.__darksss.renderNow(); }).catch(() => {});
   await sleep(120);
   await page.screenshot({ path: path.join(RAW, `${name}.png`) });
   shotCount++;

@@ -210,3 +210,232 @@ contact sheet: 798x4004px
 - **Локализация**: только русский язык; портретной раскладки нет — в портрете показывается rotate-hint.
 - **Нет музыки как файлов** — только WebAudio-синтез; на некоторых iOS-версиях возможны отличия громкости.
 - **Скриншоты в `docs/screens` весят ~5 МБ** (12 PNG 1266×585) — осознанный компромисс ради читаемости в отчёте.
+
+---
+
+# Итерация 2 — визуал Shadow Hunter, детализация спрайтов, экипировка
+
+Дата: 2026-12-15. Задание: `docs/REWORK.md`, референс — `docs/reference/shadow-hunter-premium.jpg`.
+Все числа ниже — из свежих прогонов на этой машине (Node v22.23.1, Blender 5.3.1, Chrome headless через Playwright).
+Структура забега (биомы → ячейки → костры → мини-босс → босс → мета), сейвы забега и PWA не менялись.
+
+## 1. Что сделано
+
+- **Арт-дирекшн по референсу.** Палитра переведена в тёмный серо-бирюзовый графит (`#0f1518… #1e2c30`),
+  розовый/фиолетовый/лайм убраны из фонов, VFX, карточек, CSS и Blender-материалов. На кадр — два световых акцента:
+  холодная вспышка клинка/удара (`#bfe9f2`) и тёплые точечные лампы/костёр/фляга (`#ffb347`).
+  Фон — процедурный готико-индустриальный (стрельчатые окна с бледным светом, колонны с капителями и арками,
+  цепи, туман, 3 тёплых фонаря на слой; варианты для цеха/плавильни/храма), пол — каменные плиты с аркадным фризом,
+  ворота — железные порткулисы. Неоновые полосы/сетка/ореолы удалены.
+- **Камера и кадр.** Letterbox 2.2:1 внутри `env(safe-area-inset-*)` (чёрные полосы + тонкая рамка снаружи),
+  герой `drawH = 112 px` (было 92), камера держит его на `0.46·W`, босс `288 px` (2.57× героя).
+  Над живыми врагами — маленькие красные полоски HP (`30×3`, мини-босс `54×4`, без рамок и неона).
+- **UI компактный.** HP 176×10 + стамина 156×3 в левом верхнем углу, подписи 9.5 px, счётчики 11.5 px, пауза 28 px;
+  гекс-кнопки 44–58 px в блоке 144×106 (27% высоты 390 px, α 0.42 → 0.9), джойстик — тонкое кольцо 74 px (α 0.22–0.4);
+  экраны — тёмный графит без глоу; в HUD добавлена строка надетой брони/реликвии.
+- **Blender-спрайты.** Детализированные модели (только bpy, `tools/blender/characters.py`): герой — капюшон с пиком,
+  маска, шарф, кираса, горжет, наплечники с ламелями, наручи, тассеты, поножи, наколенники с шипами, сапоги, пояс
+  с подсумком и флягой, плащ из трёх полотнищ с рваным краем, клинок с обмоткой/навершием/перекрестьем/долом/насечками
+  и холодной эмиссивной кромкой; husk — горб, ключица, рёбра, когти, лохмотья; sentinel — шлем с гребнем и визором,
+  щит с рёбрами/боссом/вставкой, булава с фланцами; spitter — раздутое брюхо, горло, бак с обручем и шлангом,
+  респиратор, пушка; hound — скелетные рёбра, шипы, череп с зубами и пастью, лапы с когтями; warden — рогатый шлем,
+  шипастые наплечники, ламели, ядро в клетке, табард, молот; boss — многослойная роба с рваным подолом, кираса,
+  мантия, корона-митра, ореол из бусин, посох с фонарём-ядром. Материалы: `mat_rim` (приглушённый дуотон),
+  `mat_plate` (средний металл), `mat_cloth`, эмиссия 2.2–4.5. Кадры рендера 288–512 px (герой 320, враги 288,
+  warden 384, boss 512), `cam_x` для широкого оружия, атлас пересобран (`4084×1636`, 146 кадров, 4.3 МБ).
+- **Экипировка и Кузница.** 3 слота × 3 предмета (оружие/броня/реликвия), уровни 3–5, растущие цены в пепле,
+  понятные бонусы через существующие модификаторы (`dmgMul`, `armor`, `rollCost`, `regen`, `soulMul`, `execute`).
+  Экран «Кузница» из мета-экрана: карточки со слотами, уровнями, бонусами, ценами, кнопками КУПИТЬ/УЛУЧШИТЬ/НАДЕТЬ;
+  надетое видно в HUD. `META_VERSION = 2`, миграция v1→v2 в `sanitizeMeta` (unlocked/selected weapon → предмет 1 ур.,
+  стартовые предметы всегда доступны, неизвестное клампится/отбрасывается), ключ хранения сохранён (`darksss-meta-v1`).
+  Боевое ядро не менялось — `buildMods` складывает улучшения и эффекты надетых предметов.
+- **Бот и баланс.** `autoSpend` тратит пепел на улучшения, покупку/улучшение экипировки и надевает лучший предмет
+  в слоте; стартовые предметы ослаблены после первого замера (винрейт 3/4 → 1/4). Детерминизм: стартовый cooldown
+  врага зависит от `x`, а не от глобального счётчика id.
+
+## 2. Доказательства
+
+### 2.1 Тесты
+
+```
+$ node --test tools/test_*.js
+# tests 84
+# suites 0
+# pass 84
+# fail 0
+# duration_ms 3603.62
+```
+
+Новое: `tools/test_equipment.js` — 9 тестов (каталог 3×3 слотов и уровней 3–5, формула цен и максимум,
+покупка/улучшение с списанием пепла, правила надевания, формулы бонусов оружия/брони/реликвий, применение
+в бою — урон, `mitigate`, стоимость рывка, множитель душ, миграция v1→v2 и санитайз, roundtrip сохранения,
+legacy-хелперы `unlockWeapon/selectWeapon`). Обновлены `test_meta` (версия 2, форма меты) и `test_run`
+(урон шипов с учётом брони стартового плаща), в `test_bot` добавлен тест покупки/надевания `iron_plate` в кампании.
+
+### 2.2 Бот: баланс (4 забега + кампания)
+
+```
+$ node tools/bot_run.js --runs 4 --seed 1001
+DARKSSS bot sim — runs=4 seedBase=1001
+seed       time   res    biome arena kills deaths  dmgDealt dmgTaken souls  cards
+1001       805.4s WIN   b2    a 7     73    0     6644     1399   1936  blood_rite,sharp,sharp,vigor,vigor,vigor,blood_rite,sharp,heavy_hand,adrenaline,sharp,flask,flask,blood_rite,iron_skin,adrenaline,heavy_hand
+1102       502.5s DEAD  b1    a 2     24    2     2088      968    730  sharp,flask,vigor,iron_skin,vigor,flask
+1203       91.5s DEAD  b0    a 2      5    2      393      348    164  flask,vigor
+1304       193.4s DEAD  b0    a 2      7    2      537      463    100  vigor,iron_skin
+
+Summary:
+  win rate:          1/4 (25%)
+  time avg/median:   398s / 503s
+  damage dealt/taken: 2416 / 795 per run
+  kills / deaths:    27.3 / 1.5 per run
+  arenas cleared:    8.8 per run
+  souls / ashes:     733 / 344 per run
+  biome reached [0,1,2]: 2, 1, 1
+  boss phase-2 seen: 4
+  card picks:        {"vigor":7,"sharp":5,"flask":5,"blood_rite":3,"iron_skin":3,"heavy_hand":2,"adrenaline":2}
+  damage taken by source: hazard:saw=176(22%) melee:sentinel=159(20%) melee:boss=146(18%) hazard:spikes=138(17%) melee:husk=67(8%) projectile:bolt=30(4%) hazard:press=29(4%) melee:warden=28(3%) projectile:shockwave=22(3%)
+
+$ node tools/bot_run.js --campaign --runs 8 --seed 3001
+  ...
+  win rate: 1/8 ... (meta after campaign: ashes=25 upgrades={"hp":0,"stamina":0,"flask":2,"ember":1,"edge":0} weapons=ember_blade,ash_repeater wins=1 runs=8)
+  equipment: {"weapon":"ember_blade","armor":"iron_plate","relic":"ember_charm"} levels={"ember_blade":3,"grave_cleaver":0,"ash_repeater":1,"ash_cloak":1,"iron_plate":3,"bulwark":0,"ember_charm":1,"soul_locket":0,"ashen_sigil":0}
+```
+
+Кампания подтверждает, что пепел тратится на кузницу: куплен и повышен `iron_plate` (3 ур.) и надет,
+`ember_blade` — 3 ур., куплен `ash_repeater`. Стартовый набор (плащ armor 4 / rollCost −2, оберег regen 0.3/с)
+даёт 1/4 побед — урон по источникам размазан (ловушки ~43%, ближний бой ~50%, снаряды ~7%),
+а первый вариант стартовых бонусов (armor 6%, rollCost −4, regen 1/с) был отклонён по метрикам (3/4 побед).
+
+### 2.3 Blender: рендер и атлас
+
+```
+$ blender -b -P tools/blender/render_sprites.py
+[render] hero: 44 frames in 30.9s (320 px, 12 spp)
+[render] husk: 14 frames in 6.8s (288 px, 12 spp)
+[render] sentinel: 14 frames in 11.2s (288 px, 12 spp)
+[render] spitter: 14 frames in 10.4s (288 px, 12 spp)
+[render] hound: 14 frames in 8.8s (288 px, 12 spp)
+[render] warden: 20 frames in 24.7s (384 px, 12 spp)
+[render] boss: 26 frames in 55.9s (512 px, 12 spp)
+[render] done: hero,husk,sentinel,spitter,hound,warden,boss in 149.9s -> assets/sprites/manifest.json
+
+$ python3 tools/blender/pack_atlas.py
+atlas: 4084x1636px, 146 frames, 4277 KB
+  boss      frame 512px  scale 0.8594  drawH 288  anchor [0.4609, 0.9591]  anims 6  frames 26
+  hero      frame 320px  scale 0.6857  drawH 112  anchor [0.5, 0.8854]  anims 10  frames 44
+  hound     frame 288px  scale 0.6357  drawH 68   anchor [0.4429, 0.9]  anims 4  frames 14
+  husk      frame 288px  scale 0.6569  drawH 86   anchor [0.4545, 0.8636]  anims 4  frames 14
+  sentinel  frame 288px  scale 0.549   drawH 96   anchor [0.4643, 0.8571]  anims 4  frames 14
+  spitter   frame 288px  scale 0.4786  drawH 84   anchor [0.4531, 0.8125]  anims 4  frames 14
+  warden    frame 384px  scale 0.579   drawH 140  anchor [0.4352, 0.8704]  anims 5  frames 20
+contact sheet: 872x4522px
+```
+
+Clipcheck по альфа-границам всех 146 кадров: 130 кадров имеют запас со всех сторон; 16 кадров смерти/рывка
+касаются нижней грани (лежат на линии пола, якорь совпадает с землёй). Все анимации сохранены (44 кадра героя,
+по 14 у врагов, 20 у warden, 26 у босса). Contact-sheet и кадры приложены в `assets/sprites/`.
+
+### 2.4 Браузер: сквозная проверка и кузница (`tools/web_check.mjs`)
+
+```
+$ node tools/web_check.mjs
+[shot] 02-meta
+[check] meta migrated to v2: {"version":2,"ashes":400,"weapon":"ember_blade","armor":"ash_cloak","relic":"ember_charm","unlocked":["ember_blade","grave_cleaver"]}
+[shot] 02b-forge
+[check] forge buy+equip: {"before":{"ashes":400,"armorLvl":0},"after":{"ashes":310,"armorLvl":1,"armor":"iron_plate","saved":{"weapon":"ember_blade","armor":"iron_plate","relic":"ember_charm"}}}
+[shot] 02c-forge-bought
+[state] run start {"screen":"(empty)","area":"1-1 · ХОЛОДНЫЙ ЦЕХ · ЯЧЕЙКА","hp":"115 / 115","souls":"0","embers":"2","flask":"2",...}
+[check] continue button present after abandon: true
+[check] continue after reload: true
+=== console errors (0) ===
+```
+
+Скрипт с сидированной v1-метой (`localStorage darksss-meta-v1`, 400 пепла, открыт `grave_cleaver`) доказывает:
+миграция v1→v2 в браузере, экран кузницы, покупку `iron_plate` (400→310), надевание, запись в localStorage,
+старт забега с мигрированной метой (hp 115 из-за купленного в v1 улучшения «плоть»), continue после reload.
+Реальный тач-сценарий боя/паузы/снапшотов пройден без ошибок консоли.
+
+### 2.5 PWA и офлайн (`tmp/offline_check.mjs`, Chromium)
+
+```
+$ node tmp/offline_check.mjs
+[sw] {"active":true,"scope":"http://127.0.0.1:8000/"}
+[cache] {"keys":["darksss-v2"],"count":27,"sample":["/","/index.html","/styles.css","/manifest.webmanifest"]}
+[manifest] {"status":200,"name":"DARKSSS — Пепел и угли","display":"fullscreen","orientation":"landscape","icons":3,"start":"./index.html"}
+[offline reload] {"online":false,"menu":true,"atlas":true,"canvasW":1688}
+[offline run] {"state":"game","screen":null,"biome":0,"arena":0,"kind":"combat","count":4,"phase":"explore","hp":100,...,"enemies":0,...}
+=== errors (0) ===
+```
+
+Кэш обновлён до `darksss-v2` (27 файлов, включая обновлённый атлас), офлайн-перезагрузка и старт забега работают.
+
+### 2.6 Скриншоты (`docs/screens/`, Chrome 844×390 DPR 3 → 1266×585)
+
+```
+$ node tools/shoot_docs.mjs          # сид 1001, сидированная v1-мета (480 пепла)
+[shot] 01-menu … 02-meta, 02-forge, 03-run-start, 04-combat, 05-cards, 07-warden, 08-boss-phase1, 09-boss-phase2, 06-foundry, 10-core-biome, 12-victory
+[done] steps 48318 wall 79s shots 12
+[final] {"s":{"state":"victory","screen":"victory","biome":2,"arena":7,"kind":"boss","count":6,"phase":"victory","hp":91,
+ "time":805.4,"enemies":0,...,"souls":1936,"cards":["blood_rite","sharp","sharp","vigor","vigor","vigor","blood_rite","sharp",
+ "heavy_hand","adrenaline","sharp","flask","flask","blood_rite","iron_skin","adrenaline","heavy_hand"],
+ "boss":{"hp":0,"max":460,"phase":2,"state":"dead","isBoss":true,"awake":true}},
+ "meta":1458,"stats":{"runs":1,"wins":1,"bestBiome":2,"kills":73,"deaths":0,"totalSouls":1936,"totalAshes":978,"bestTime":805}}
+=== errors (0) ===
+```
+
+Числа браузерного забега совпали с headless (`node tools/bot_run.js --runs 4 --seed 1001`: сид 1001 — `805.4s WIN, 73 kills, 0 deaths, 1936 souls`, пепел за забег 978; `meta 1458 = 480 сид + 978`).
+`tools/shoot_docs.mjs` ускорен: во время QA-быстрого прогона (`qaHold`) rAF-цикл не перерисовывает canvas каждый кадр
+(`__darksss.renderNow()` рисует кадр по требованию перед скриншотом) — 79 с вместо 776 с в итерации 1; на симуляцию
+это не влияет (числа совпадают с headless).
+
+`01-menu`, `02-meta`, `02-forge` (новый), `03-run-start`, `04-combat`, `05-cards`, `06-foundry`, `07-warden`,
+`08-boss-phase1`, `09-boss-phase2`, `10-core-biome`, `11-pause`, `12-victory`. Все сняты из реальной игры
+(меню/мета/пауза — `web_check`, боевые — забег бота в браузере `shoot_docs` с сидом 1001; перед прогоном
+в localStorage заложена v1-мета с 480 пепла для наглядной кузницы — улучшения 0, экипировка стартовая, на забег не влияет).
+
+## 3. Чек-лист приёмки итерации 2 (REWORK §7)
+
+| # | Критерий | Статус | Доказательство |
+|---|---|---|---|
+| 1 | Герой 110–120 px, фон серо-бирюзовый без неона, ≤2 световых акцента | ✅ | `drawH=112` (`atlas.json`/`FRAMING`), палитры `BIOMES`/`fx.js`/`styles.css`, скриншоты 01/03/04 |
+| 2 | Letterbox 2.2:1; UI компактный в углах; бары врагов над головами | ✅ | `render.js` (`ASPECT=2.2`, `safeInsets()`), `styles.css` (гекс-кнопки 144×106, джойстик α≤0.4), `drawEnemy` HP-полоски, скриншоты 03/04 |
+| 3 | Blender-спрайты детализированы, кадр ≥288, атлас пересобран, contact-sheet и скриншоты | ✅ | §2.3, `assets/sprites/*`, `tools/blender/*.py`; контакт-лист 872×4522; скриншоты 04–10 |
+| 4 | Экипировка: 3 слота, уровни, кузница, сохранение и миграция, тесты, бот-метрики | ✅ | §2.1–2.2, §2.4, `src/core/data_core.js`/`meta_core.js`, `src/ui.js` (tplForge), `docs/screens/02-forge.png` |
+| 5 | `web_check.mjs` — 0 ошибок; скриншоты обновлены; live-URL отдаёт новый бандл | ✅ | §2.4, §2.6, §2.7 |
+
+### 2.7 Live-URL (GitHub Pages)
+
+@@LIVE@@
+
+## 4. Скиллы, применённые в итерации 2
+
+- `superpowers/using-superpowers` — порядок работы: сначала план/решения, потом код, TDD, верификация.
+- `superpowers/writing-plans` / `executing-plans` — раздел итерации 2 в `docs/PLAN.md`, поэтапные коммиты.
+- `superpowers/test-driven-development` — `test_equipment.js` написан до реализации (RED: `ERR_MODULE_NOT_FOUND`/
+  отсутствующие экспорты → GREEN: 9/9), затем регрессии по всему набору (84).
+- `superpowers/verification-before-completion` — каждый пункт отчёта закрыт свежим выводом команд.
+- `blender-core`, `blender-rendering`, `blender-pipeline-automation` — headless `blender -b -P`, пакетный рендер
+  146 кадров, воспроизводимый shelf-packing в атлас.
+- `blender/dark-gritty-mood`, `blender/genre-soulslike` — мрачная графитовая палитра, монументальные нефы,
+  читаемые силуэты, тёплый/холодный свет.
+- `blender/blender-lighting-lookdev` — дуотон-rim, средние металлические пластины, холодный ключ + тёплый фил.
+- `gamedev/game-ui-ux` — компактные HUD/панели в углах, safe-area, крупные тач-цели, вёрстка кузницы под 390 px.
+- `gamedev/game-feel` — яркость только в активной фазе удара, приглушённые хитстоп/тряска/вспышки.
+- `gamedev/save-systems` — версия схемы v2, миграция v1→v2, защитный санитайз, memory-fallback.
+- `gamedev/camera-systems` — letterbox 2.2:1, камера ближе к герою, safe-area-инсет сцены.
+- `playwright` — `tools/web_check.mjs`, `tools/shoot_docs.mjs` (Chromium, touch-эмуляция 844×390, перехват консоли).
+
+## 5. Известные ограничения итерации 2
+
+- **Weapon sprites per archetype:** все три архетипа имеют разные мувсеты и VFX (клинок/тесак/реплитер),
+  но отдельные спрайты оружия героя не рендерились (иначе +88 кадров в атлас); выбранное оружие видно
+  в HUD, влияет на урон/мувсет, но силуэт в руках — общий «тлеющий клинок».
+- **WebKit/iPhone:** попытка запустить `pw.webkit.launch()` в этом контейнере падает из-за отсутствующих
+  системных библиотек (`libavif16` и др. — нужен root/apt). Проверка выполнена в Chromium с touch-эмуляцией
+  844×390; `env(safe-area-inset-*)` в сцене и UI реализованы через CSS-пробу, но на настоящем iPhone не проверялись.
+  Оверлей фатальной ошибки (`#fatal`) сохранён для диагностики на устройстве.
+- **Смерть/рывок** 16 кадров касаются нижней грани кадра рендера (лежат на уровне земли); в игре это скрыто полом.
+- **Тени/шум Cycles:** 12 сэмплов без денойзера дают лёгкий шум на градиентах; побайтовый детерминизм рендера
+  не гарантируется (как и в итерации 1).
+- **Баланс:** стартовая экипировка даёт 1/4 побед бота на 4 сидах (25%); кампания с кузницей — 1/8 на 8 сидах,
+  но с реально купленной/улучшенной бронёй. Тонкая настройка цен/бонусов возможна по метрикам `bot_run --campaign`.

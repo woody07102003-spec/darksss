@@ -481,7 +481,8 @@ function frame(ts) {
     if (events.length) handleEvents(events);
     if (app.state === 'game' && app.run) {
       app.fx.update(dtReal);
-      app.renderer.draw(run, app.fx, app.time, dtReal);
+      // QA fast-forward: skip per-frame canvas draws (they dominate headless wall time); renderNow() draws on demand.
+      if (!app.qaHold) app.renderer.draw(run, app.fx, app.time, dtReal);
       app.ui.updateHud(run);
       // bonfire embers
       app.emberTimer += dtReal;
@@ -586,6 +587,12 @@ async function boot() {
         cards: r ? r.cardsTaken.slice() : [],
         boss: b ? { hp: Math.round(b.hp), max: b.maxHp, phase: b.phase, state: b.state, attack: b.attack ? b.attack.id : null, isBoss: !!b.isBoss, awake: !!b.awake } : null,
       };
+    },
+    renderNow() {
+      const r = app.run;
+      if (!r) return;
+      app.renderer.draw(r, app.fx, app.time, 1 / 60);
+      app.ui.updateHud(r);
     },
     async botCard() {
       if (!this._bot) {

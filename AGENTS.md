@@ -35,3 +35,12 @@
   Canvas-клиент + UI/HUD/тач/звук, PWA (манифест, `sw.js`, иконки, офлайн). Проверка: `tools/web_check.mjs` (0 ошибок консоли),
   `tools/shoot_docs.mjs` (бот прошёл забег в браузере, 925.4 с, победа), скриншоты в `docs/screens/`, отчёт `docs/REPORT.md`.
 - 2026-12-14 — решения и допущения — в `docs/DECISIONS.md`; план — `docs/PLAN.md`.
+- 2026-12-15 — итерация 2 (REWORK.md): визуал переведён на тёмный серо-бирюзовый графит без неона
+  (палитра BIOMES/VFX/CSS, letterbox 2.2:1 в safe-area, камера ближе, герой 112 px, компактный HUD/гекс-кнопки/джойстик,
+  мелкие красные HP-бары врагов, готико-индустриальный процедурный фон); Blender-спрайты переделаны детальнее
+  (броня/плащ/оружие/суставы, без неона), кадры 288–512 px, 146 кадров → атлас 4084×1636 (4.3 МБ), contact-sheet
+  обновлён; добавлена экипировка: 3 слота × 3 предмета, уровни 3–5, «Кузница» из мета-экрана, `buildMods` учитывает
+  надетое, `META_VERSION=2` + миграция v1→v2, тесты `test_equipment.js` (9) + `test_bot` (84 теста всего);
+  бот-метрики и скриншоты в `docs/REPORT.md` §«Итерация 2». Скиллы: superpowers (using-superpowers, writing-plans,
+  verification-before-completion, TDD/red-green), blender (core/render pipeline, dark-gritty-mood, genre-soulslike),
+  gamedev (game-ui-ux, game-feel, save-systems, camera-systems), playwright (web_check/shoot_docs).
