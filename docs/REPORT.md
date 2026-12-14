@@ -405,7 +405,27 @@ $ node tools/shoot_docs.mjs          # сид 1001, сидированная v1-
 
 ### 2.7 Live-URL (GitHub Pages)
 
-@@LIVE@@
+Коммит `553bc89` запушен в `origin main` (Pages: `build_type: legacy`, `source: main /`, `status: built`).
+Проверка live-бандла (после сборки Pages, 4-й опрос):
+
+```
+$ curl -s https://woody07102003-spec.github.io/darksss/src/main.js | grep -c "showForge"          # → 2
+$ curl -s https://woody07102003-spec.github.io/darksss/src/render.js | grep -c "safeInsets"       # → 2
+$ curl -s https://woody07102003-spec.github.io/darksss/src/core/meta_core.js | grep -c "META_VERSION = 2"  # → 1
+$ curl -s https://woody07102003-spec.github.io/darksss/sw.js | grep -c "darksss-v2"               # → 1
+$ curl -s -o /dev/null -w "%{http_code}" https://woody07102003-spec.github.io/darksss/            # → 200
+$ curl -sI .../assets/sprites/atlas.png | grep -i content-length                                  # → 4379901 (новый атлас 4084×1636)
+```
+
+Живая проверка в Chromium (`tmp/live_check.mjs`, `?nosw=1`):
+
+```
+[live] menu {"screen":"screen-menu","atlasW":4084,"version":2,"build":"function"}
+[live] forge {"screen":"screen-forge","items":9,"buy":9,"title":"КУЗНИЦА"}
+=== live errors (0) ===
+```
+
+То есть live-URL отдаёт новый бандл (кузница, safe-area letterbox, мета v2, атлас 4084 px), игра грузится без ошибок.
 
 ## 4. Скиллы, применённые в итерации 2
 
