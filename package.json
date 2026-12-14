@@ -1,0 +1,12 @@
+{
+  "name": "darksss",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DARKSSS — side-scrolling action roguelike PWA (Dark Souls III x Undestroyed)",
+  "scripts": {
+    "test": "node --test tools/test_*.js",
+    "bot": "node tools/bot_run.js",
+    "serve": "python3 -m http.server 8000 --bind 127.0.0.1"
+  }
+}
