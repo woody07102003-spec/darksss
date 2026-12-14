@@ -1,0 +1,530 @@
+{
+ "characters": {
+  "boss": {
+   "anchor": [
+    0.5,
+    0.9571
+   ],
+   "anims": {
+    "attack1": {
+     "count": 5,
+     "fps": 10,
+     "frames": [
+      "boss/attack1_0.png",
+      "boss/attack1_1.png",
+      "boss/attack1_2.png",
+      "boss/attack1_3.png",
+      "boss/attack1_4.png"
+     ],
+     "loop": false
+    },
+    "attack2": {
+     "count": 5,
+     "fps": 10,
+     "frames": [
+      "boss/attack2_0.png",
+      "boss/attack2_1.png",
+      "boss/attack2_2.png",
+      "boss/attack2_3.png",
+      "boss/attack2_4.png"
+     ],
+     "loop": false
+    },
+    "death": {
+     "count": 6,
+     "fps": 8,
+     "frames": [
+      "boss/death_0.png",
+      "boss/death_1.png",
+      "boss/death_2.png",
+      "boss/death_3.png",
+      "boss/death_4.png",
+      "boss/death_5.png"
+     ],
+     "loop": false
+    },
+    "hurt": {
+     "count": 2,
+     "fps": 10,
+     "frames": [
+      "boss/hurt_0.png",
+      "boss/hurt_1.png"
+     ],
+     "loop": false
+    },
+    "move": {
+     "count": 4,
+     "fps": 7,
+     "frames": [
+      "boss/move_0.png",
+      "boss/move_1.png",
+      "boss/move_2.png",
+      "boss/move_3.png"
+     ],
+     "loop": true
+    },
+    "phase2": {
+     "count": 4,
+     "fps": 8,
+     "frames": [
+      "boss/phase2_0.png",
+      "boss/phase2_1.png",
+      "boss/phase2_2.png",
+      "boss/phase2_3.png"
+     ],
+     "loop": false
+    }
+   },
+   "camZ": 6.4,
+   "charH": 5.8,
+   "drawH": 228,
+   "frameH": 640,
+   "frameW": 640,
+   "groundZ": 0.0,
+   "orthoScale": 14.0,
+   "pxPerUnit": 39.31,
+   "scale": 0.8599
+  },
+  "hero": {
+   "anchor": [
+    0.5,
+    0.9565
+   ],
+   "anims": {
+    "attack1": {
+     "count": 4,
+     "fps": 16,
+     "frames": [
+      "hero/attack1_0.png",
+      "hero/attack1_1.png",
+      "hero/attack1_2.png",
+      "hero/attack1_3.png"
+     ],
+     "loop": false
+    },
+    "attack2": {
+     "count": 4,
+     "fps": 16,
+     "frames": [
+      "hero/attack2_0.png",
+      "hero/attack2_1.png",
+      "hero/attack2_2.png",
+      "hero/attack2_3.png"
+     ],
+     "loop": false
+    },
+    "attack3": {
+     "count": 5,
+     "fps": 16,
+     "frames": [
+      "hero/attack3_0.png",
+      "hero/attack3_1.png",
+      "hero/attack3_2.png",
+      "hero/attack3_3.png",
+      "hero/attack3_4.png"
+     ],
+     "loop": false
+    },
+    "death": {
+     "count": 5,
+     "fps": 9,
+     "frames": [
+      "hero/death_0.png",
+      "hero/death_1.png",
+      "hero/death_2.png",
+      "hero/death_3.png",
+      "hero/death_4.png"
+     ],
+     "loop": false
+    },
+    "heal": {
+     "count": 4,
+     "fps": 10,
+     "frames": [
+      "hero/heal_0.png",
+      "hero/heal_1.png",
+      "hero/heal_2.png",
+      "hero/heal_3.png"
+     ],
+     "loop": false
+    },
+    "heavy": {
+     "count": 5,
+     "fps": 14,
+     "frames": [
+      "hero/heavy_0.png",
+      "hero/heavy_1.png",
+      "hero/heavy_2.png",
+      "hero/heavy_3.png",
+      "hero/heavy_4.png"
+     ],
+     "loop": false
+    },
+    "hurt": {
+     "count": 2,
+     "fps": 10,
+     "frames": [
+      "hero/hurt_0.png",
+      "hero/hurt_1.png"
+     ],
+     "loop": false
+    },
+    "idle": {
+     "count": 4,
+     "fps": 8,
+     "frames": [
+      "hero/idle_0.png",
+      "hero/idle_1.png",
+      "hero/idle_2.png",
+      "hero/idle_3.png"
+     ],
+     "loop": true
+    },
+    "roll": {
+     "count": 5,
+     "fps": 16,
+     "frames": [
+      "hero/roll_0.png",
+      "hero/roll_1.png",
+      "hero/roll_2.png",
+      "hero/roll_3.png",
+      "hero/roll_4.png"
+     ],
+     "loop": false
+    },
+    "run": {
+     "count": 6,
+     "fps": 14,
+     "frames": [
+      "hero/run_0.png",
+      "hero/run_1.png",
+      "hero/run_2.png",
+      "hero/run_3.png",
+      "hero/run_4.png",
+      "hero/run_5.png"
+     ],
+     "loop": true
+    }
+   },
+   "camZ": 2.1,
+   "charH": 2.45,
+   "drawH": 72,
+   "frameH": 192,
+   "frameW": 192,
+   "groundZ": 0.0,
+   "orthoScale": 4.6,
+   "pxPerUnit": 29.388,
+   "scale": 0.7041
+  },
+  "hound": {
+   "anchor": [
+    0.5,
+    0.9371
+   ],
+   "anims": {
+    "attack": {
+     "count": 4,
+     "fps": 16,
+     "frames": [
+      "hound/attack_0.png",
+      "hound/attack_1.png",
+      "hound/attack_2.png",
+      "hound/attack_3.png"
+     ],
+     "loop": false
+    },
+    "death": {
+     "count": 4,
+     "fps": 10,
+     "frames": [
+      "hound/death_0.png",
+      "hound/death_1.png",
+      "hound/death_2.png",
+      "hound/death_3.png"
+     ],
+     "loop": false
+    },
+    "hurt": {
+     "count": 2,
+     "fps": 12,
+     "frames": [
+      "hound/hurt_0.png",
+      "hound/hurt_1.png"
+     ],
+     "loop": false
+    },
+    "move": {
+     "count": 4,
+     "fps": 16,
+     "frames": [
+      "hound/move_0.png",
+      "hound/move_1.png",
+      "hound/move_2.png",
+      "hound/move_3.png"
+     ],
+     "loop": true
+    }
+   },
+   "camZ": 1.25,
+   "charH": 1.3,
+   "drawH": 46,
+   "frameH": 224,
+   "frameW": 224,
+   "groundZ": -0.28,
+   "orthoScale": 3.5,
+   "pxPerUnit": 35.385,
+   "scale": 0.5529
+  },
+  "husk": {
+   "anchor": [
+    0.5,
+    0.9632
+   ],
+   "anims": {
+    "attack": {
+     "count": 4,
+     "fps": 12,
+     "frames": [
+      "husk/attack_0.png",
+      "husk/attack_1.png",
+      "husk/attack_2.png",
+      "husk/attack_3.png"
+     ],
+     "loop": false
+    },
+    "death": {
+     "count": 4,
+     "fps": 9,
+     "frames": [
+      "husk/death_0.png",
+      "husk/death_1.png",
+      "husk/death_2.png",
+      "husk/death_3.png"
+     ],
+     "loop": false
+    },
+    "hurt": {
+     "count": 2,
+     "fps": 10,
+     "frames": [
+      "husk/hurt_0.png",
+      "husk/hurt_1.png"
+     ],
+     "loop": false
+    },
+    "move": {
+     "count": 4,
+     "fps": 9,
+     "frames": [
+      "husk/move_0.png",
+      "husk/move_1.png",
+      "husk/move_2.png",
+      "husk/move_3.png"
+     ],
+     "loop": true
+    }
+   },
+   "camZ": 3.15,
+   "charH": 2.0,
+   "drawH": 60,
+   "frameH": 192,
+   "frameW": 192,
+   "groundZ": 0.0,
+   "orthoScale": 6.8,
+   "pxPerUnit": 30.0,
+   "scale": 1.0625
+  },
+  "sentinel": {
+   "anchor": [
+    0.5,
+    0.9519
+   ],
+   "anims": {
+    "attack": {
+     "count": 4,
+     "fps": 10,
+     "frames": [
+      "sentinel/attack_0.png",
+      "sentinel/attack_1.png",
+      "sentinel/attack_2.png",
+      "sentinel/attack_3.png"
+     ],
+     "loop": false
+    },
+    "death": {
+     "count": 4,
+     "fps": 9,
+     "frames": [
+      "sentinel/death_0.png",
+      "sentinel/death_1.png",
+      "sentinel/death_2.png",
+      "sentinel/death_3.png"
+     ],
+     "loop": false
+    },
+    "hurt": {
+     "count": 2,
+     "fps": 10,
+     "frames": [
+      "sentinel/hurt_0.png",
+      "sentinel/hurt_1.png"
+     ],
+     "loop": false
+    },
+    "move": {
+     "count": 4,
+     "fps": 7,
+     "frames": [
+      "sentinel/move_0.png",
+      "sentinel/move_1.png",
+      "sentinel/move_2.png",
+      "sentinel/move_3.png"
+     ],
+     "loop": true
+    }
+   },
+   "camZ": 2.35,
+   "charH": 2.55,
+   "drawH": 68,
+   "frameH": 208,
+   "frameW": 208,
+   "groundZ": 0.0,
+   "orthoScale": 5.2,
+   "pxPerUnit": 26.667,
+   "scale": 0.6667
+  },
+  "spitter": {
+   "anchor": [
+    0.5,
+    0.9554
+   ],
+   "anims": {
+    "attack": {
+     "count": 4,
+     "fps": 12,
+     "frames": [
+      "spitter/attack_0.png",
+      "spitter/attack_1.png",
+      "spitter/attack_2.png",
+      "spitter/attack_3.png"
+     ],
+     "loop": false
+    },
+    "death": {
+     "count": 4,
+     "fps": 9,
+     "frames": [
+      "spitter/death_0.png",
+      "spitter/death_1.png",
+      "spitter/death_2.png",
+      "spitter/death_3.png"
+     ],
+     "loop": false
+    },
+    "hurt": {
+     "count": 2,
+     "fps": 10,
+     "frames": [
+      "spitter/hurt_0.png",
+      "spitter/hurt_1.png"
+     ],
+     "loop": false
+    },
+    "move": {
+     "count": 4,
+     "fps": 9,
+     "frames": [
+      "spitter/move_0.png",
+      "spitter/move_1.png",
+      "spitter/move_2.png",
+      "spitter/move_3.png"
+     ],
+     "loop": true
+    }
+   },
+   "camZ": 2.55,
+   "charH": 1.95,
+   "drawH": 62,
+   "frameH": 208,
+   "frameW": 208,
+   "groundZ": 0.0,
+   "orthoScale": 5.6,
+   "pxPerUnit": 31.795,
+   "scale": 0.856
+  },
+  "warden": {
+   "anchor": [
+    0.5,
+    0.9671
+   ],
+   "anims": {
+    "attack1": {
+     "count": 5,
+     "fps": 12,
+     "frames": [
+      "warden/attack1_0.png",
+      "warden/attack1_1.png",
+      "warden/attack1_2.png",
+      "warden/attack1_3.png",
+      "warden/attack1_4.png"
+     ],
+     "loop": false
+    },
+    "attack2": {
+     "count": 4,
+     "fps": 12,
+     "frames": [
+      "warden/attack2_0.png",
+      "warden/attack2_1.png",
+      "warden/attack2_2.png",
+      "warden/attack2_3.png"
+     ],
+     "loop": false
+    },
+    "death": {
+     "count": 5,
+     "fps": 9,
+     "frames": [
+      "warden/death_0.png",
+      "warden/death_1.png",
+      "warden/death_2.png",
+      "warden/death_3.png",
+      "warden/death_4.png"
+     ],
+     "loop": false
+    },
+    "hurt": {
+     "count": 2,
+     "fps": 10,
+     "frames": [
+      "warden/hurt_0.png",
+      "warden/hurt_1.png"
+     ],
+     "loop": false
+    },
+    "move": {
+     "count": 4,
+     "fps": 8,
+     "frames": [
+      "warden/move_0.png",
+      "warden/move_1.png",
+      "warden/move_2.png",
+      "warden/move_3.png"
+     ],
+     "loop": true
+    }
+   },
+   "camZ": 3.55,
+   "charH": 3.4,
+   "drawH": 108,
+   "frameH": 384,
+   "frameW": 384,
+   "groundZ": 0.0,
+   "orthoScale": 7.6,
+   "pxPerUnit": 31.765,
+   "scale": 0.6287
+  }
+ },
+ "samples": 12,
+ "threads": 1
+}
