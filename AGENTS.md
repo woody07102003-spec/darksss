@@ -29,3 +29,8 @@
 - 2026-12-14 — проект создан из шаблона.
 - 2026-12-14 — концепт выбран: side-view action roguelike в духе DS3 × Undestroyed.
 - 2026-12-14 — в `docs/` собраны research, PROMPT, TOOLS, rubric, скриншоты-референс.
+- 2026-12-14 — реализована игра целиком: ядро (`src/core/*_core.js`, 74 теста), бот баланса (`tools/bot_run.js`),
+  Blender-пайплайн спрайтов (`tools/blender/*.py` → `assets/sprites/atlas.png` + `atlas.json`, 146 кадров),
+  Canvas-клиент + UI/HUD/тач/звук, PWA (манифест, `sw.js`, иконки, офлайн). Проверка: `tools/web_check.mjs` (0 ошибок консоли),
+  `tools/shoot_docs.mjs` (бот прошёл забег в браузере, 925.4 с, победа), скриншоты в `docs/screens/`, отчёт `docs/REPORT.md`.
+- 2026-12-14 — решения и допущения — в `docs/DECISIONS.md`; план — `docs/PLAN.md`.
