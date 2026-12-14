@@ -149,5 +149,6 @@ if (JSON_OUT) {
   console.log(`  damage taken by source: ${Object.entries(bySrc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${Math.round(v / results.length)}(${Math.round(v / totalSrc * 100)}%)`).join(' ')}`);
   if (CAMPAIGN) {
     console.log(`  meta after campaign: ashes=${meta.ashes} upgrades=${JSON.stringify(meta.upgrades)} weapons=${meta.unlockedWeapons.join(',')} wins=${meta.stats.wins} runs=${meta.stats.runs}`);
+    console.log(`  equipment: ${JSON.stringify(meta.equipment)} levels=${JSON.stringify(meta.equipmentLevels)}`);
   }
 }

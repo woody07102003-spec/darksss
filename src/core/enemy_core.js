@@ -30,7 +30,7 @@ export class Enemy {
     this.dead = false;
     this.state = 'idle';
     this.st = 0;
-    this.cooldown = 0.12 + ((this.id * 37) % 5) * 0.07;
+    this.cooldown = 0.12 + (Math.abs(Math.round(x)) % 5) * 0.07;
     this.attack = null;
     this.staggerDur = def.staggerDur ?? 0.45;
     this.hurtFlash = 0;

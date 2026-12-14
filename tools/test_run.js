@@ -341,11 +341,13 @@ test('spikes tick damage with a cooldown; saw and press hazard timelines are bou
   run.player.x = spike.x + 20;
   const ev1 = step(run, 0.05);
   assert.ok(ev1.some((e) => e.type === 'hazardHit' && e.kind === 'spikes'));
-  assert.equal(run.player.hp, PLAYER.maxHp - 14);
+  // spikes hit for 14 raw; starter armor (equipment) mitigates a few % at the hurt() formula
+  const hit = Math.max(1, Math.round(14 * (1 - (run.player.mods.armor || 0) / 100)));
+  assert.equal(run.player.hp, PLAYER.maxHp - hit);
   step(run, 0.3);
-  assert.equal(run.player.hp, PLAYER.maxHp - 14, 'cooldown prevents immediate re-hit');
+  assert.equal(run.player.hp, PLAYER.maxHp - hit, 'cooldown prevents immediate re-hit');
   step(run, 0.5);
-  assert.equal(run.player.hp, PLAYER.maxHp - 28, 'ticks again after cooldown');
+  assert.equal(run.player.hp, PLAYER.maxHp - hit * 2, 'ticks again after cooldown');
 
   const saw = { type: 'saw', x1: 400, x2: 560, r: 26, speed: 160, phase: 0 };
   assert.ok(Math.abs(hazardState(saw, 0).x - 400) < 1e-6);

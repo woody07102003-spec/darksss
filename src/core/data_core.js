@@ -82,6 +82,85 @@ export const WEAPON_IDS = Object.keys(WEAPONS);
 
 export const WEAPON_UNLOCK_COST = { grave_cleaver: 150, ash_repeater: 180 };
 
+// ---- Equipment & forge -------------------------------------------------------
+// Three slots x three items. `base` = bonuses at level 1, `perLevel` = added per extra level.
+// Prices: buyCost (0 -> 1) then upBase + (level - 1) * upStep for each further level.
+// All effects map onto the existing run modifier keys (see MOD_KEYS) so the combat core stays shared.
+export const EQUIP_SLOTS = ['weapon', 'armor', 'relic'];
+
+export const EQUIPMENT = {
+  // --- weapons (archetypes already live in WEAPONS) ---
+  ember_blade: {
+    id: 'ember_blade', slot: 'weapon', name: WEAPONS.ember_blade.name, archetype: 'fast',
+    desc: 'Быстрый клинок. Уровни кузницы повышают урон всех атак.',
+    maxLevel: 5, buyCost: 0, upBase: 60, upStep: 45,
+    base: {}, perLevel: { dmgMul: 6 },
+    bonusText: '+6% урона за уровень',
+  },
+  grave_cleaver: {
+    id: 'grave_cleaver', slot: 'weapon', name: WEAPONS.grave_cleaver.name, archetype: 'heavy',
+    desc: 'Двуручник: медленнее, дальше и ломает защиту.',
+    maxLevel: 5, buyCost: 150, upBase: 120, upStep: 65,
+    base: {}, perLevel: { dmgMul: 7 },
+    bonusText: '+7% урона за уровень',
+  },
+  ash_repeater: {
+    id: 'ash_repeater', slot: 'weapon', name: WEAPONS.ash_repeater.name, archetype: 'ranged',
+    desc: 'Дальний бой, заряженный выстрел пробивает насквозь.',
+    maxLevel: 5, buyCost: 180, upBase: 130, upStep: 70,
+    base: {}, perLevel: { dmgMul: 7 },
+    bonusText: '+7% урона за уровень',
+  },
+  // --- armor: protection % and roll weight (rollCost modifier) ---
+  ash_cloak: {
+    id: 'ash_cloak', slot: 'armor', name: 'ПЕПЕЛЬНЫЙ ПЛАЩ',
+    desc: 'Лёгкая броня: рывок дешевле, защита умеренная.',
+    maxLevel: 4, buyCost: 0, upBase: 50, upStep: 40,
+    base: { armor: 4, rollCost: -2 }, perLevel: { armor: 5 },
+    bonusText: '−2 к стоимости рывка, +5% защиты за уровень',
+  },
+  iron_plate: {
+    id: 'iron_plate', slot: 'armor', name: 'КЛЕПАНЫЙ ПАНЦИРЬ',
+    desc: 'Средняя броня: ровный баланс защиты и веса.',
+    maxLevel: 4, buyCost: 90, upBase: 70, upStep: 50,
+    base: { armor: 12, rollCost: 0 }, perLevel: { armor: 6 },
+    bonusText: '+6% защиты за уровень',
+  },
+  bulwark: {
+    id: 'bulwark', slot: 'armor', name: 'ТЯЖЁЛЫЙ БАСТИОН',
+    desc: 'Тяжёлая броня: максимум защиты, рывок дороже.',
+    maxLevel: 4, buyCost: 140, upBase: 90, upStep: 60,
+    base: { armor: 20, rollCost: 6 }, perLevel: { armor: 7 },
+    bonusText: '+6 стамины на рывок, +7% защиты за уровень',
+  },
+  // --- relics ---
+  ember_charm: {
+    id: 'ember_charm', slot: 'relic', name: 'ТЛЕЮЩИЙ ОБЕРЕГ',
+    desc: 'Вне боя здоровье медленно восстанавливается.',
+    maxLevel: 3, buyCost: 0, upBase: 45, upStep: 35,
+    base: { regen: 0.3 }, perLevel: { regen: 0.35 },
+    bonusText: '+0.35 HP/с вне боя за уровень',
+  },
+  soul_locket: {
+    id: 'soul_locket', slot: 'relic', name: 'ЛАДАНКА ДУШ',
+    desc: 'Собранные души приносят больше.',
+    maxLevel: 4, buyCost: 80, upBase: 60, upStep: 45,
+    base: { soulMul: 0.08 }, perLevel: { soulMul: 0.08 },
+    bonusText: '+8% душ за уровень',
+  },
+  ashen_sigil: {
+    id: 'ashen_sigil', slot: 'relic', name: 'ПЕПЕЛЬНАЯ ПЕЧАТЬ',
+    desc: 'Добивает врагов на последних процентах здоровья.',
+    maxLevel: 3, buyCost: 100, upBase: 75, upStep: 55,
+    base: { execute: 0.08 }, perLevel: { execute: 0.08 },
+    bonusText: '+8% урона врагам ниже 30% HP за уровень',
+  },
+};
+
+export const EQUIP_IDS = Object.keys(EQUIPMENT);
+export const DEFAULT_EQUIPMENT = { weapon: 'ember_blade', armor: 'ash_cloak', relic: 'ember_charm' };
+export const STARTER_ITEMS = ['ember_blade', 'ash_cloak', 'ember_charm'];
+
 export const CARDS = {
   vigor: { id: 'vigor', name: 'СТОЙКОСТЬ', desc: '+20 к макс. HP', effects: { maxHp: 20 }, heal: 20, weight: 10 },
   endurance: { id: 'endurance', name: 'ВЫНОСЛИВОСТЬ', desc: '+20 к макс. стамине', effects: { maxStamina: 20 }, weight: 10 },
@@ -162,26 +241,27 @@ export const ENEMIES = {
   },
 };
 
+// Palette: dark grey-teal graphite, no neon. `accent` = cold blade-flash tone, `accent2` = warm amber lamp/fire.
 export const BIOMES = [
   {
     key: 'workshop', name: 'ХОЛОДНЫЙ ЦЕХ', arenaCount: 4,
     pool: ['husk', 'sentinel'], hazardWeights: { spikes: 3, saw: 2, press: 1 },
-    accent: '#19d9ff', accent2: '#ff2bd6', glow: '#8fe9ff',
-    bg: ['#06121a', '#10242e', '#213743'], fog: '#1c3e4c',
+    accent: '#bfe9f2', accent2: '#ffb347', glow: '#7fa8b0',
+    bg: ['#0f1518', '#16232a', '#1e2c30'], fog: '#2a4a52',
     bossName: 'ПЕПЕЛЬНЫЙ ЗВОНАРЬ · ХОЛОДНЫЙ ЦЕХ', bossHp: 300,
   },
   {
     key: 'foundry', name: 'РЖАВАЯ ПЛАВИЛЬНЯ', arenaCount: 5,
     pool: ['husk', 'sentinel', 'spitter'], hazardWeights: { spikes: 2, saw: 3, press: 2 },
-    accent: '#ff7a1a', accent2: '#ffd84a', glow: '#ffb066',
-    bg: ['#140c08', '#2a1710', '#452416'], fog: '#5a2c14',
+    accent: '#c9dfe2', accent2: '#ffa640', glow: '#8c7a68',
+    bg: ['#121416', '#1b2427', '#263033'], fog: '#3a3a36',
     bossName: 'ПЕПЕЛЬНЫЙ ЗВОНАРЬ · ПЛАВИЛЬНЯ', bossHp: 380,
   },
   {
-    key: 'core', name: 'НЕОНОВЫЙ ХРАМ-ЯДРО', arenaCount: 5,
+    key: 'core', name: 'ТЁМНЫЙ ХРАМ-ЯДРО', arenaCount: 5,
     pool: ['husk', 'sentinel', 'spitter', 'hound'], hazardWeights: { spikes: 2, saw: 2, press: 3 },
-    accent: '#b24bff', accent2: '#35ff6b', glow: '#d9a6ff',
-    bg: ['#0c0716', '#1d1133', '#33205a'], fog: '#3a2266',
+    accent: '#b8e4ec', accent2: '#ffb347', glow: '#6f99a0',
+    bg: ['#0e1417', '#152228', '#1c2a2e'], fog: '#274248',
     bossName: 'ПЕПЕЛЬНЫЙ ЗВОНАРЬ · ХРАМ-ЯДРО', bossHp: 460,
   },
 ];

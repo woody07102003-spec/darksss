@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { Run } from '../src/core/run_core.js';
 import { Bot } from '../src/core/bot_core.js';
 import { defaultMeta, addRunRewards, buildMods } from '../src/core/meta_core.js';
+import { autoSpend } from '../src/core/bot_core.js';
 
 function play(seed, meta, maxSeconds = 1800) {
   const run = new Run({ seed: String(seed), meta });
@@ -81,4 +82,17 @@ test('campaign: ashes are banked and can be spent between runs', () => {
   assert.ok(meta.ashes === before + run.earnedAshes);
   assert.equal(meta.stats.runs, 1);
   if (run.earnedAshes > 0) assert.ok(meta.stats.totalAshes === run.earnedAshes);
+});
+
+test('campaign autoSpend buys and equips forge gear with banked ashes', () => {
+  const meta = defaultMeta();
+  meta.ashes = 600;
+  const before = buildMods(meta);
+  const bought = autoSpend(meta);
+  assert.ok(bought.some((b) => b.startsWith('equip:iron_plate')), `bought iron_plate: ${bought.join(' ')}`);
+  assert.equal(meta.equipmentLevels.iron_plate >= 1, true);
+  assert.equal(meta.equipment.armor, 'iron_plate', 'best owned armour is equipped');
+  const after = buildMods(meta);
+  assert.ok(after.armor > before.armor, 'equipped armour raises mitigation');
+  assert.ok(meta.ashes < 600, 'ashes were spent');
 });

@@ -13,11 +13,14 @@ import { PLAYER, BIOMES } from '../src/core/data_core.js';
 
 test('default meta has the expected shape', () => {
   const m = defaultMeta();
-  assert.equal(m.version, 1);
+  assert.equal(m.version, 2);
   assert.equal(m.ashes, 0);
   assert.deepEqual(m.upgrades, { hp: 0, stamina: 0, flask: 0, ember: 0, edge: 0 });
   assert.deepEqual(m.unlockedWeapons, ['ember_blade']);
   assert.equal(m.selectedWeapon, 'ember_blade');
+  assert.deepEqual(m.equipment, { weapon: 'ember_blade', armor: 'ash_cloak', relic: 'ember_charm' });
+  assert.equal(m.equipmentLevels.ember_blade, 1);
+  assert.equal(m.equipmentLevels.iron_plate, 0);
   assert.equal(m.stats.runs, 0);
   assert.ok(m.audio.music >= 0 && m.audio.music <= 1);
 });
@@ -120,7 +123,9 @@ test('meta save/load roundtrip; corrupted storage falls back to defaults', () =>
   const m = defaultMeta();
   m.ashes = 321;
   m.upgrades.hp = 3;
+  m.equipmentLevels.grave_cleaver = 2;
   m.unlockedWeapons.push('grave_cleaver');
+  m.equipment.weapon = 'grave_cleaver';
   m.selectedWeapon = 'grave_cleaver';
   m.audio = { music: 0.2, sfx: 0.4 };
   assert.equal(saveMeta(st, m), true);

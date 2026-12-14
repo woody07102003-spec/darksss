@@ -1,8 +1,8 @@
 // Deterministic bot policy for headless balance simulations (and a demo/attract mode).
 // Reads Run state, returns an input snapshot for Run.step(dt, input).
 import { hazardState } from './run_core.js';
-import { upgradeCost, buyUpgrade, unlockWeapon } from './meta_core.js';
-import { UPGRADES, WEAPONS } from './data_core.js';
+import { upgradeCost, buyUpgrade, unlockWeapon, itemCost, buyOrUpgrade, equipItem } from './meta_core.js';
+import { UPGRADES, WEAPONS, EQUIPMENT, EQUIP_SLOTS } from './data_core.js';
 
 const CARD_PRIORITY = [
   'flask', 'vigor', 'sharp', 'heavy_hand', 'iron_skin', 'adrenaline', 'blood_rite', 'quick_roll',
@@ -372,21 +372,55 @@ export class Bot {
   }
 }
 
-// Greedy meta spending for the campaign simulation (ashes -> upgrades / weapons).
+// Greedy meta spending for the campaign simulation (ashes -> upgrades / equipment / weapons).
 export function autoSpend(meta, { weaponGoal = null } = {}) {
   const bought = [];
-  if (weaponGoal && !meta.unlockedWeapons.includes(weaponGoal) && WEAPONS[weaponGoal]) {
+  if (weaponGoal && !(meta.equipmentLevels?.[weaponGoal] >= 1) && WEAPONS[weaponGoal]) {
     const r = unlockWeapon(meta, weaponGoal);
     if (r.ok) bought.push(`weapon:${weaponGoal}`);
   }
-  const order = ['ember', 'flask', 'hp', 'stamina', 'edge'];
-  for (const id of order) {
+  const spendUpgrades = (ids) => {
+    for (const id of ids) {
+      for (;;) {
+        const cost = upgradeCost(meta, id);
+        if (cost === null || meta.ashes < cost) break;
+        const r = buyUpgrade(meta, id);
+        if (!r.ok) break;
+        bought.push(`${id}:${r.level}`);
+      }
+    }
+  };
+  spendUpgrades(['ember', 'flask']);
+  // Forge: buy/upgrade gear in a stable priority order, then equip the best owned item per slot.
+  const eqOrder = [
+    'iron_plate', 'ember_blade', 'ash_cloak', 'ember_charm',
+    'soul_locket', 'bulwark', 'grave_cleaver', 'ashen_sigil', 'ash_repeater',
+  ];
+  for (const id of eqOrder) {
     for (;;) {
-      const cost = upgradeCost(meta, id);
+      const cost = itemCost(meta, id);
       if (cost === null || meta.ashes < cost) break;
-      const r = buyUpgrade(meta, id);
+      const r = buyOrUpgrade(meta, id);
       if (!r.ok) break;
-      bought.push(`${id}:${r.level}`);
+      bought.push(`equip:${id}:${r.level}`);
+    }
+  }
+  spendUpgrades(['hp', 'stamina', 'edge']);
+  // Equip the highest-level owned item per slot (armour ties go to the heavier plate; others keep the starter).
+  for (const slot of EQUIP_SLOTS) {
+    let best = meta.equipment?.[slot];
+    let bestLvl = meta.equipmentLevels?.[best] || 0;
+    for (const id of Object.keys(EQUIPMENT)) {
+      const it = EQUIPMENT[id];
+      if (it.slot !== slot) continue;
+      const lvl = meta.equipmentLevels?.[id] || 0;
+      const heavier = slot === 'armor' && lvl >= 1 && lvl === bestLvl
+        && (it.base?.armor || 0) > (EQUIPMENT[best]?.base?.armor || 0);
+      if (lvl > bestLvl || heavier) { best = id; bestLvl = lvl; }
+    }
+    if (best && meta.equipment[slot] !== best) {
+      equipItem(meta, best);
+      bought.push(`worn:${best}`);
     }
   }
   return bought;
