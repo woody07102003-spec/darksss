@@ -7,6 +7,7 @@
 
 - Назначение: мобильная (iPhone, PWA) side-scrolling action roguelike — Dark Souls III × Undestroyed
 - Задание целиком: `docs/PROMPT.md` (читать первым, следовать ему)
+- Итерация 2 (визуал + экипировка): `docs/REWORK.md`, референс — `docs/reference/shadow-hunter-premium.jpg`
 - Исследование: `docs/research.md` · инструменты/скиллы: `docs/TOOLS.md` · оценка: `docs/rubric.md`
 - Стек: Canvas 2D + ES-модули, без фреймворков; `*_core.js` без DOM, node-тесты
 - Спрайты персонажей/врагов/босса — только Blender → атлас (`tools/blender/*.py`), не рисовать кодом
