@@ -19,7 +19,7 @@ if (!pw) { console.error('playwright module not found'); process.exit(2); }
 const args = process.argv.slice(2);
 const getArg = (name, def) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : def; };
 const URL = getArg('--url', 'http://127.0.0.1:8000/index.html?nosw=1');
-const SEED = getArg('--seed', '2111');
+const SEED = getArg('--seed', '1001');
 const RAW = path.resolve(getArg('--raw', 'tmp/rawshots'));
 mkdirSync(RAW, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,6 +30,19 @@ const ctx = await browser.newContext({
   deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'ru-RU',
 });
 const page = await ctx.newPage();
+// Seed a v1 meta save with some ashes so the meta/forge screenshots show prices and levels (migrated on load).
+await page.addInitScript(() => {
+  try {
+    if (localStorage.getItem('darksss-meta-v1')) return;
+    localStorage.setItem('darksss-meta-v1', JSON.stringify({
+      version: 1, ashes: 480,
+      upgrades: { hp: 0, stamina: 0, flask: 0, ember: 0, edge: 0 },
+      unlockedWeapons: ['ember_blade', 'ash_repeater'], selectedWeapon: 'ember_blade',
+      stats: { runs: 0, wins: 0, bestBiome: 0, kills: 0, deaths: 0, totalSouls: 0, totalAshes: 0, bestTime: 0 },
+      audio: { music: 0.55, sfx: 0.8 },
+    }));
+  } catch (e) { /* ignore */ }
+});
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -58,6 +71,11 @@ try {
   await tapSel('[data-action="meta"]');
   await sleep(500);
   await shot('02-meta');
+  await tapSel('[data-action="forge"]');
+  await sleep(500);
+  await shot('02-forge');
+  await tapSel('[data-action="forge-back"]');
+  await sleep(350);
   await tapSel('[data-action="back-menu"]');
   await sleep(400);
   // freeze the rAF world stepping BEFORE the run starts: the bot drives the world from step 0

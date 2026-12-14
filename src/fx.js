@@ -83,52 +83,52 @@ export class Fx {
     this.nums.push({ x: x + rnd(-8, 8), y, text: String(text), color, t: 0, life: 0.65, big });
   }
 
-  text(x, y, text, color = '#ffd84a', big = true) {
+  text(x, y, text, color = '#e6d3a8', big = true) {
     this.nums.push({ x, y, text, color, t: 0, life: 1.1, big, fixed: true });
   }
 
   /** Translate core events into juice. */
   handle(ev, run, biome) {
-    const accent = biome?.accent || '#19d9ff';
-    const accent2 = biome?.accent2 || '#ff2bd6';
+    const accent = biome?.accent || '#bfe9f2';
+    const accent2 = biome?.accent2 || '#ffb347';
     switch (ev.type) {
       case 'hitEnemy': {
         const y = ev.y ?? 34;
         if (ev.blocked) {
-          this.sparks(ev.x, y, 5, '#8fdcff', { speed: 220 });
-          this.number(ev.x, y + 16, ev.applied, '#8fdcff');
+          this.sparks(ev.x, y, 5, '#c2dde2', { speed: 220 });
+          this.number(ev.x, y + 16, ev.applied, '#cfe6ea');
           this.hitstop = Math.max(this.hitstop, 0.025);
           this.addShake(0.1);
         } else if (ev.killed) {
-          this.sparks(ev.x, y, 18, '#ffcf6b', { speed: 380 });
+          this.sparks(ev.x, y, 18, '#e6c08a', { speed: 380 });
           this.sparks(ev.x, y, 8, '#ffffff', { speed: 300 });
-          this.ring(ev.x, y, ev.heavy ? '#ffb347' : '#ffe9a8', ev.heavy ? 96 : 70, 0.28, ev.heavy ? 5 : 3);
-          this.number(ev.x, y + 20, ev.applied, ev.ranged ? accent : '#ffe9a8', true);
+          this.ring(ev.x, y, ev.heavy ? '#ffb347' : '#e6d3a8', ev.heavy ? 96 : 70, 0.28, ev.heavy ? 5 : 3);
+          this.number(ev.x, y + 20, ev.applied, ev.ranged ? accent : '#f0e2c4', true);
           this.hitstop = Math.max(this.hitstop, ev.heavy ? 0.1 : 0.07);
           this.addShake(ev.heavy ? 0.45 : 0.32);
-          this.addFlash(ev.heavy ? 0.22 : 0.12, '#ffd9a0');
+          this.addFlash(ev.heavy ? 0.18 : 0.10, '#e8d2ae');
         } else {
-          this.sparks(ev.x, y, ev.heavy ? 14 : 7, ev.ranged ? accent : '#ffb347', { speed: ev.heavy ? 380 : 260 });
-          this.number(ev.x, y + 16, ev.applied, ev.guardBroken ? '#ff6b6b' : (ev.heavy ? '#ffd84a' : '#fff3d0'), ev.heavy);
+          this.sparks(ev.x, y, ev.heavy ? 14 : 7, ev.ranged ? accent : '#e0b070', { speed: ev.heavy ? 380 : 260 });
+          this.number(ev.x, y + 16, ev.applied, ev.guardBroken ? '#e07060' : (ev.heavy ? '#ffb347' : '#f2ede0'), ev.heavy);
           this.hitstop = Math.max(this.hitstop, ev.heavy ? 0.08 : 0.04);
           this.addShake(ev.heavy ? 0.32 : 0.16);
-          if (ev.guardBroken) { this.ring(ev.x, y, '#ff5a6e', 70, 0.25, 4); this.text(ev.x, y + 46, 'ЗАЩИТА СЛОМАНА', '#ff7a8a'); }
+          if (ev.guardBroken) { this.ring(ev.x, y, '#d06060', 70, 0.25, 4); this.text(ev.x, y + 46, 'ЗАЩИТА СЛОМАНА', '#e08070'); }
         }
         break;
       }
       case 'guardBlock':
-        this.sparks(ev.x, ev.y ?? 34, 4, '#bfe9ff', { speed: 180 });
+        this.sparks(ev.x, ev.y ?? 34, 4, '#cfe6ea', { speed: 180 });
         break;
       case 'playerHurt': {
-        this.sparks(ev.x, 38, 10, '#ff4d6d', { speed: 260 });
-        this.number(ev.x, 56, ev.amount, '#ff6b81', true);
+        this.sparks(ev.x, 38, 10, '#b85656', { speed: 260 });
+        this.number(ev.x, 56, ev.amount, '#d97a7a', true);
         this.addShake(0.38);
-        this.addFlash(0.24, '#ff2a45');
+        this.addFlash(0.20, '#8a1a22');
         this.hitstop = Math.max(this.hitstop, 0.06);
         break;
       }
       case 'hazardHit':
-        this.sparks(ev.x, 18, 8, '#ff8a5a', { speed: 220 });
+        this.sparks(ev.x, 18, 8, '#c98a5a', { speed: 220 });
         this.addShake(0.3);
         break;
       case 'pressSlam':
@@ -136,10 +136,10 @@ export class Fx {
         this.addShake(0.34); this.hitstop = Math.max(this.hitstop, 0.03);
         break;
       case 'enemyKilled': {
-        this.sparks(ev.x, 34, 12, '#c9a1ff', { speed: 280, up: 70 });
-        this.embers(ev.x, 30, 8, '#b98bff', 26);
+        this.sparks(ev.x, 34, 12, '#c7d3d8', { speed: 280, up: 70 });
+        this.embers(ev.x, 30, 8, '#b9c7cc', 26);
         const soulTxt = `+${ev.souls ?? ''}`;
-        if (ev.souls) this.number(ev.x, 74, soulTxt, '#c9a1ff', true);
+        if (ev.souls) this.number(ev.x, 74, soulTxt, '#cfdadd', true);
         break;
       }
       case 'soulsGained':
@@ -154,21 +154,21 @@ export class Fx {
         const big = ev.kind === 'heavy';
         const y = big ? 46 : 40;
         const x = ev.x + ev.facing * (big ? 44 : 34);
-        this.slash(x, y, ev.facing, big ? '#ffb347' : accent, big);
+        this.slash(x, y, ev.facing, big ? '#f0e2c0' : accent, big);
         break;
       }
       case 'heal':
-        this.ring(run.player.x, 36, '#ffd66b', 62, 0.4, 3);
-        this.embers(run.player.x, 20, 8, '#ffd66b', 18);
+        this.ring(run.player.x, 36, '#ffb347', 62, 0.4, 3);
+        this.embers(run.player.x, 20, 8, '#ffb347', 18);
         break;
       case 'soulsReclaimed':
-        this.ring(ev.x, 24, '#b98bff', 80, 0.45, 4);
-        this.embers(ev.x, 20, 16, '#c9a1ff', 26);
-        this.text(ev.x, 92, `ДУШИ ВОЗВРАЩЕНЫ +${ev.amount}`, '#d7b8ff');
+        this.ring(ev.x, 24, '#cfdadd', 80, 0.45, 4);
+        this.embers(ev.x, 20, 16, '#d3dee0', 26);
+        this.text(ev.x, 92, `ДУШИ ВОЗВРАЩЕНЫ +${ev.amount}`, '#dbe6e8');
         break;
       case 'soulsDropped':
-        this.ring(ev.x, 16, '#b98bff', 70, 0.5, 3);
-        this.embers(ev.x, 12, 12, '#b98bff', 22);
+        this.ring(ev.x, 16, '#cfdadd', 70, 0.5, 3);
+        this.embers(ev.x, 12, 12, '#b9c7cc', 22);
         break;
       case 'bonfireRest':
         this.embers(ev.x ?? run.arena.spawnX, 24, 14, '#ffb347', 18);
@@ -178,51 +178,51 @@ export class Fx {
         if (ev.columns) break;
         const e = run.enemies.find((en) => en.id === ev.id);
         const ey = e ? e.def.bodyH * 0.62 : 40;
-        this.ring(ev.x, 10, ev.attack === 'shot' || ev.attack === 'rain' ? '#35ff6b' : '#ff3b4f', 34, 0.3, 3);
+        this.ring(ev.x, 10, ev.attack === 'shot' || ev.attack === 'rain' ? '#e0a35a' : '#c95f55', 34, 0.3, 3);
         break;
       }
       case 'rainTelegraph':
         for (const c of ev.columns) {
-          this.ring(c, 6, '#ff7a1a', 40, 0.4, 3);
+          this.ring(c, 6, '#e0a35a', 40, 0.4, 3);
         }
         break;
       case 'enemyRain':
         for (const c of ev.columns) {
-          this.sparks(c, 10, 14, '#ff8a2a', { speed: 300, up: 120 });
+          this.sparks(c, 10, 14, '#e0904a', { speed: 300, up: 120 });
           this.ring(c, 12, '#ffb347', 56, 0.3, 5);
         }
         this.addShake(0.4);
-        this.addFlash(0.16, '#ff8a2a');
+        this.addFlash(0.13, '#c97a3a');
         break;
       case 'enemyAttackActive':
         if (ev.dash) this.dust(ev.x, 2, 4);
         break;
       case 'bossPhase2':
-        this.ring(ev.x, 70, '#ff8a2a', 220, 0.8, 7);
-        this.ring(ev.x, 70, '#c06bff', 150, 0.6, 5);
-        this.sparks(ev.x, 90, 36, '#ff9a3c', { speed: 520, up: 120 });
+        this.ring(ev.x, 70, '#ffb347', 220, 0.8, 7);
+        this.ring(ev.x, 70, '#e07040', 150, 0.6, 5);
+        this.sparks(ev.x, 90, 36, '#f0b060', { speed: 520, up: 120 });
         this.addShake(0.85);
-        this.addFlash(0.5, '#ffb066');
+        this.addFlash(0.34, '#b8804a');
         this.hitstop = Math.max(this.hitstop, 0.16);
-        this.text(ev.x, 190, 'ГНЕВ ПЕПЛА', '#ff8a3c');
+        this.text(ev.x, 190, 'ГНЕВ ПЕПЛА', '#ffb347');
         break;
       case 'cardChosen':
-        this.addFlash(0.16, '#ffd84a');
+        this.addFlash(0.12, '#e6d3a8');
         break;
       case 'weaponSwapped':
-        this.ring(run.player.x, 36, '#ffd84a', 70, 0.4, 3);
+        this.ring(run.player.x, 36, '#e6d3a8', 70, 0.4, 3);
         break;
       case 'altarOffering':
-        this.ring(ev.x, 30, '#c9a1ff', 64, 0.4, 3);
+        this.ring(ev.x, 30, '#cfdadd', 64, 0.4, 3);
         break;
       case 'combatStart':
-        if (ev.kind === 'boss') { this.addShake(0.5); this.addFlash(0.22, '#ffb066'); }
+        if (ev.kind === 'boss') { this.addShake(0.45); this.addFlash(0.16, '#b8804a'); }
         break;
       case 'arenaCleared':
         this.addFlash(0.12, '#fff2d0');
         break;
       case 'biomeCleared':
-        this.addShake(0.7); this.addFlash(0.4, '#ffe9a8');
+        this.addShake(0.55); this.addFlash(0.24, '#e6d3a8');
         break;
       default:
         break;

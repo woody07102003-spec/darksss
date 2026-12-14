@@ -1,6 +1,6 @@
 // DOM UI: HUD, touch overlay, screens (menu / meta / cards / pause / death / victory), toasts.
-import { CARDS, WEAPONS, UPGRADES, UPGRADE_IDS, PLAYER, WEAPON_UNLOCK_COST } from './core/data_core.js';
-import { upgradeCost } from './core/meta_core.js';
+import { CARDS, WEAPONS, UPGRADES, UPGRADE_IDS, PLAYER, WEAPON_UNLOCK_COST, EQUIPMENT, EQUIP_SLOTS } from './core/data_core.js';
+import { upgradeCost, itemCost } from './core/meta_core.js';
 
 const UNLOCK_COST = WEAPON_UNLOCK_COST;
 
@@ -9,11 +9,14 @@ const CARD_ICONS = {
   blood_rite: '☩', adrenaline: '≋', thorns: '✸', executioner: '☠', iron_skin: '⬢',
   soul_harvest: '◈', momentum: '»', ember_blood: '♨',
 };
+// Muted palette: cold steel, bone white, ember amber, dried blood — no neon.
 const CARD_COLORS = {
-  vigor: '#ff5570', endurance: '#ffd84a', flask: '#ff9b3d', sharp: '#4de3ff', heavy_hand: '#ff8a3c',
-  quick_roll: '#35ff9a', blood_rite: '#c06bff', adrenaline: '#35ff9a', thorns: '#ff6b6b',
-  executioner: '#ff3b5c', iron_skin: '#9fb4c8', soul_harvest: '#c9a1ff', momentum: '#19d9ff', ember_blood: '#ff7a1a',
+  vigor: '#c96a6a', endurance: '#d8c08a', flask: '#d99a5b', sharp: '#a9d4de', heavy_hand: '#d99a5b',
+  quick_roll: '#9fc4b4', blood_rite: '#b58a8a', adrenaline: '#9fc4b4', thorns: '#c98f7a',
+  executioner: '#c96a6a', iron_skin: '#9fb4ba', soul_harvest: '#b9c7cc', momentum: '#a9d4de', ember_blood: '#d98a4a',
 };
+
+const SLOT_TITLES = { weapon: 'ОРУЖИЕ', armor: 'БРОНЯ', relic: 'РЕЛИКВИЯ' };
 
 function fmtTime(sec) {
   const s = Math.max(0, Math.round(sec));
@@ -37,6 +40,7 @@ export class UI {
       embers: document.getElementById('embers-val'),
       flaskCount: document.getElementById('flask-count'),
       weapon: document.getElementById('weapon-name'),
+      gear: document.getElementById('gear-line'),
       toast: document.getElementById('toast'),
       combo: document.getElementById('combo-label'),
       heavyCharge: document.getElementById('btn-heavy'),
@@ -94,6 +98,16 @@ export class UI {
     if (this.el.embers) this.el.embers.textContent = String(run.embersLeft);
     if (this.el.flaskCount) this.el.flaskCount.textContent = String(p.flasks);
     if (this.el.weapon) this.el.weapon.textContent = p.weapon.name;
+    if (this.el.gear) {
+      const eq = run.meta?.equipment || {};
+      const lv = run.meta?.equipmentLevels || {};
+      const armor = EQUIPMENT[eq.armor];
+      const relic = EQUIPMENT[eq.relic];
+      const parts = [];
+      if (armor) parts.push(`${armor.name} ${lv[eq.armor] || 1}`);
+      if (relic) parts.push(`${relic.name} ${lv[eq.relic] || 1}`);
+      this.el.gear.textContent = parts.join(' · ');
+    }
     if (this.el.area) {
       const a = run.arena;
       const kind = a.kind === 'boss' ? 'БОСС' : a.kind === 'miniboss' ? 'МИНИ-БОСС' : 'ЯЧЕЙКА';
@@ -130,6 +144,7 @@ export class UI {
     let html = '';
     if (name === 'menu') html = this.tplMenu(data);
     else if (name === 'meta') html = this.tplMeta(data);
+    else if (name === 'forge') html = this.tplForge(data);
     else if (name === 'card') html = this.tplCards(data);
     else if (name === 'pause') html = this.tplPause(data);
     else if (name === 'runEnd') html = this.tplRunEnd(data, false);
@@ -159,7 +174,7 @@ export class UI {
         <span>ЗАБЕГОВ: ${st.runs} · ПОБЕД: ${st.wins} · ЛУЧШИЙ БИОМ: ${st.bestBiome + 1}</span>
         <span class="dim">СИД: ${data.seed}</span>
       </div>
-      <div class="menu-hint dim">Касания: стик слева · ⚔ лёгкая · 🔥 тяжёлая (держать) · ➤ рывок · ✚ фляга. Клавиатура: A/D, J, K, L, E, Esc</div>
+      <div class="menu-hint dim">Касания: стик слева · атака · тяжёлая (держать) · рывок · фляга. Клавиатура: A/D, J, K, L, E, Esc</div>
     </div>`;
   }
 
@@ -177,27 +192,19 @@ export class UI {
         <button class="btn small ${dis ? 'off' : ''}" data-action="buy" data-arg="${u.id}" ${dis}>${label}</button>
       </div>`;
     }).join('');
-    const wRows = Object.values(WEAPONS).map((w) => {
-      const owned = m.unlockedWeapons.includes(w.id);
-      const selected = m.selectedWeapon === w.id;
-      let btn;
-      if (!owned) {
-        const cost = UNLOCK_COST[w.id] ?? 0;
-        btn = `<button class="btn small ${m.ashes < cost ? 'off' : ''}" data-action="unlock" data-arg="${w.id}" ${m.ashes < cost ? 'disabled' : ''}>◈ ${cost}</button>`;
-      } else if (selected) {
-        btn = '<span class="tag on">ВЫБРАНО</span>';
-      } else {
-        btn = `<button class="btn small" data-action="select" data-arg="${w.id}">ВЫБРАТЬ</button>`;
-      }
-      return `<div class="row ${selected ? 'selected' : ''}">
-        <div class="row-main"><div class="row-name">${w.name}</div><div class="row-desc">${w.desc}${owned ? '' : ' · не открыто'}</div></div>
-        ${btn}
+    const eq = m.equipment || {};
+    const lv = m.equipmentLevels || {};
+    const gearRows = EQUIP_SLOTS.map((slot) => {
+      const item = EQUIPMENT[eq[slot]];
+      if (!item) return '';
+      return `<div class="row">
+        <div class="row-main"><div class="row-name">${item.name}</div><div class="row-desc">${SLOT_TITLES[slot]} · ур. ${lv[item.id] || 1} · ${item.bonusText}</div></div>
       </div>`;
     }).join('');
     return `
     <div class="panel meta-panel">
       <div class="panel-head">
-        <h2 class="neon-gold">МЕТА-ПРОГРЕСС</h2>
+        <h2 class="title-gold">МЕТА-ПРОГРЕСС</h2>
         <div class="ashes">◈ ПЕПЕЛ: <b>${m.ashes}</b></div>
       </div>
       <div class="meta-cols">
@@ -206,8 +213,11 @@ export class UI {
           ${upRows}
         </div>
         <div class="meta-col">
-          <h3>ОРУЖИЕ</h3>
-          ${wRows}
+          <h3>ЭКИПИРОВКА</h3>
+          ${gearRows}
+          <div class="row">
+            <button class="btn primary small" data-action="forge">КУЗНИЦА · ПОКУПКА И УЛУЧШЕНИЕ</button>
+          </div>
           <h3 style="margin-top:10px">ЗВУК</h3>
           <div class="row">
             <div class="row-main"><div class="row-name">МУЗЫКА</div><div class="row-desc">${Math.round(m.audio.music * 100)}%</div></div>
@@ -231,11 +241,64 @@ export class UI {
     </div>`;
   }
 
+  tplForge(data) {
+    const m = data.meta;
+    const eq = m.equipment || {};
+    const lv = m.equipmentLevels || {};
+    const cols = EQUIP_SLOTS.map((slot) => {
+      const items = Object.values(EQUIPMENT).filter((it) => it.slot === slot);
+      const rows = items.map((it) => {
+        const level = lv[it.id] || 0;
+        const owned = level >= 1;
+        const equipped = eq[slot] === it.id;
+        const cost = itemCost(m, it.id);
+        const pips = Array.from({ length: it.maxLevel }, (_, i) => `<i class="${i < level ? 'on' : ''}"></i>`).join('');
+        const canAfford = cost !== null && m.ashes >= cost;
+        let buyBtn;
+        if (!owned) {
+          buyBtn = `<button class="btn small ${canAfford ? '' : 'off'}" data-action="forge-buy" data-arg="${it.id}" ${canAfford ? '' : 'disabled'}>КУПИТЬ ◈${it.buyCost}</button>`;
+        } else {
+          const up = cost === null
+            ? '<span class="tag max">МАКС</span>'
+            : `<button class="btn small ${canAfford ? '' : 'off'}" data-action="forge-buy" data-arg="${it.id}" ${canAfford ? '' : 'disabled'}>УЛУЧШИТЬ ◈${cost}</button>`;
+          const wear = equipped
+            ? '<span class="tag on">НАДЕТО</span>'
+            : `<button class="btn small" data-action="forge-equip" data-arg="${it.id}">НАДЕТЬ</button>`;
+          buyBtn = `${wear}${up}`;
+        }
+        return `<div class="forge-item ${equipped ? 'selected' : ''}">
+          <div class="forge-item-head">
+            <span class="row-name">${it.name}</span>
+            <span class="pips">${pips}</span>
+          </div>
+          <div class="row-desc">${it.desc}</div>
+          <div class="forge-bonus">${it.bonusText}${owned ? ` · ур. ${level}/${it.maxLevel}` : ' · не куплено'}</div>
+          <div class="forge-actions">${buyBtn}</div>
+        </div>`;
+      }).join('');
+      return `<div class="forge-col">
+        <h3>${SLOT_TITLES[slot]}</h3>
+        ${rows}
+      </div>`;
+    }).join('');
+    return `
+    <div class="panel forge-panel">
+      <div class="panel-head">
+        <h2 class="title-gold">КУЗНИЦА</h2>
+        <div class="ashes">◈ ПЕПЕЛ: <b>${m.ashes}</b></div>
+      </div>
+      <div class="forge-cols">${cols}</div>
+      <div class="panel-foot">
+        <button class="btn" data-action="forge-back">НАЗАД</button>
+      </div>
+    </div>`;
+  }
+
   tplCards(data) {
     const cards = data.cards;
     const inner = cards.map((id, i) => {
       const c = CARDS[id];
-      const col = CARD_COLORS[id] || '#ffd84a';
+      const col = CARD_COLORS[id] || '#e6d3a8';
       return `<button class="card" data-action="card" data-arg="${i}" style="--card-col:${col}">
         <div class="card-icon">${CARD_ICONS[id] || '✦'}</div>
         <div class="card-name">${c.name}</div>

@@ -50,6 +50,19 @@ const ctx = await browser.newContext({
   locale: 'ru-RU',
 });
 const page = await ctx.newPage();
+// Seed a v1 meta save before the app boots: proves the localStorage migration and gives the forge some ashes.
+await page.addInitScript(() => {
+  try {
+    if (localStorage.getItem('darksss-meta-v1')) return;
+    localStorage.setItem('darksss-meta-v1', JSON.stringify({
+      version: 1, ashes: 400,
+      upgrades: { hp: 1, stamina: 0, flask: 0, ember: 0, edge: 0 },
+      unlockedWeapons: ['ember_blade', 'grave_cleaver'], selectedWeapon: 'ember_blade',
+      stats: { runs: 3, wins: 1, bestBiome: 1, kills: 20, deaths: 1, totalSouls: 400, totalAshes: 220, bestTime: 420 },
+      audio: { music: 0.55, sfx: 0.8 },
+    }));
+  } catch (e) { /* ignore */ }
+});
 page.on('console', (m) => {
   const t = `${m.type()}: ${m.text()}`;
   consoleMsgs.push(t);
@@ -131,6 +144,34 @@ try {
     await tapEl('[data-action="meta"]');
     await sleep(500);
     await shot('02-meta');
+    const migrated = await page.evaluate(() => ({
+      version: window.__darksss.app.meta.version,
+      ashes: window.__darksss.app.meta.ashes,
+      weapon: window.__darksss.app.meta.equipment.weapon,
+      armor: window.__darksss.app.meta.equipment.armor,
+      relic: window.__darksss.app.meta.equipment.relic,
+      unlocked: window.__darksss.app.meta.unlockedWeapons,
+    }));
+    console.log('[check] meta migrated to v2:', JSON.stringify(migrated));
+    // forge: buy + equip an armour item through the real UI buttons
+    await tapEl('[data-action="forge"]');
+    await sleep(400);
+    await shot('02b-forge');
+    const before = await page.evaluate(() => ({ ashes: window.__darksss.app.meta.ashes, armorLvl: window.__darksss.app.meta.equipmentLevels.iron_plate }));
+    await tapEl('[data-action="forge-buy"][data-arg="iron_plate"]');
+    await sleep(300);
+    await tapEl('[data-action="forge-equip"][data-arg="iron_plate"]');
+    await sleep(300);
+    const after = await page.evaluate(() => ({
+      ashes: window.__darksss.app.meta.ashes,
+      armorLvl: window.__darksss.app.meta.equipmentLevels.iron_plate,
+      armor: window.__darksss.app.meta.equipment.armor,
+      saved: JSON.parse(localStorage.getItem('darksss-meta-v1') || '{}').equipment,
+    }));
+    console.log('[check] forge buy+equip:', JSON.stringify({ before, after }));
+    await shot('02c-forge-bought');
+    await tapEl('[data-action="forge-back"]');
+    await sleep(300);
     await tapEl('[data-action="back-menu"]');
     await sleep(400);
   }

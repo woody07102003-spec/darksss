@@ -14,6 +14,7 @@ ROOT = os.path.dirname(HERE)
 PLAN = [
     ('01-menu', 'raw', '01-menu.png'),
     ('02-meta', 'raw', '02-meta.png'),
+    ('02-forge', 'raw', '02-forge.png'),
     ('03-run-start', 'raw', '03-run-start.png'),
     ('04-combat', 'raw', '04-combat.png'),
     ('05-cards', 'raw', '05-cards.png'),

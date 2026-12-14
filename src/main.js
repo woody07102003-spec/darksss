@@ -2,7 +2,7 @@
 import { Run } from './core/run_core.js';
 import { BIOMES } from './core/data_core.js';
 import {
-  defaultMeta, buyUpgrade, unlockWeapon, selectWeapon, addRunRewards,
+  defaultMeta, buyUpgrade, unlockWeapon, selectWeapon, addRunRewards, buyOrUpgrade, equipItem,
 } from './core/meta_core.js';
 import {
   loadMeta, saveMeta, loadRunSnapshot, saveRunSnapshot, clearRunSnapshot, restoreRun,
@@ -104,6 +104,12 @@ function showMeta() {
   if (app.audio.ctx) app.audio.setMode('menu');
 }
 
+function showForge() {
+  app.state = 'forge';
+  app.ui.showScreen('forge', { meta: app.meta });
+  if (app.audio.ctx) app.audio.setMode('menu');
+}
+
 function enterGame(run, toastText) {
   app.run = run;
   app.state = 'game';
@@ -113,7 +119,7 @@ function enterGame(run, toastText) {
   app.ui.setHudVisible(true);
   app.renderer.camInit = false;
   app.renderer.lastKey = null;
-  app.ui.toast(toastText || `БИОМ ${run.biomeIndex + 1} · ${run.biome.name}`, '#9fe8ff', 2000);
+  app.ui.toast(toastText || `БИОМ ${run.biomeIndex + 1} · ${run.biome.name}`, '#cfe6ea', 2000);
   app.audio.ensure();
   app.audio.setVolumes(app.meta.audio.music, app.meta.audio.sfx);
   app.audio.setMode('explore');
@@ -127,7 +133,7 @@ function startNewRun() {
   try {
     run = new Run({ seed, meta: app.meta });
   } catch (e) {
-    app.ui.toast(`ОШИБКА СТАРТА: ${e.message}`, '#ff5566', 3000);
+    app.ui.toast(`ОШИБКА СТАРТА: ${e.message}`, '#d96f6f', 3000);
     return;
   }
   clearRunSnapshot(app.storage);
@@ -140,7 +146,7 @@ function continueRun() {
   const snap = loadRunSnapshot(app.storage);
   if (!snap) { app.ui.toast('СОХРАНЕНИЕ НЕ НАЙДЕНО', '#ff8a8a'); showMenu(); return; }
   const run = restoreRun(snap, app.meta, Run);
-  if (!run) { clearRunSnapshot(app.storage); app.ui.toast('СОХРАНЕНИЕ ПОВРЕЖДЕНО', '#ff5566'); showMenu(); return; }
+  if (!run) { clearRunSnapshot(app.storage); app.ui.toast('СОХРАНЕНИЕ ПОВРЕЖДЕНО', '#d96f6f'); showMenu(); return; }
   app.audio.sfx('confirm');
   enterGame(run, `ПРОДОЛЖЕНИЕ · БИОМ ${run.biomeIndex + 1} · ${run.biome.name}`);
 }
@@ -230,14 +236,14 @@ function handleEvents(events) {
         app.audio.sfx('heal');
         break;
       case 'noFlask':
-        if (audioThrottle('noFlask', 300)) { app.audio.sfx('empty'); app.ui.toast('ФЛЯГИ ПУСТЫ', '#ff8a8a', 900); }
+        if (audioThrottle('noFlask', 300)) { app.audio.sfx('empty'); app.ui.toast('ФЛЯГИ ПУСТЫ', '#d98a8a', 900); }
         break;
       case 'noStamina':
         if (audioThrottle('noStamina', 350)) app.audio.sfx('noStamina');
         break;
       case 'playerDeath':
         app.audio.sfx('death');
-        if (!ev.willRespawn) app.ui.toast('ПЕПЕЛ УГАС', '#ff5566', 1600);
+        if (!ev.willRespawn) app.ui.toast('ПЕПЕЛ УГАС', '#d96f6f', 1600);
         break;
       case 'respawn':
         app.audio.sfx('respawn');
@@ -261,11 +267,11 @@ function handleEvents(events) {
       case 'bossPhase2':
         app.audio.sfx('roar');
         if (run.boss) run.boss.phase2AnimUntil = app.time + 0.5;
-        app.ui.toast('ГНЕВ ПЕПЛА · ВТОРАЯ ФАЗА', '#ff8a3c', 2200);
+        app.ui.toast('ГНЕВ ПЕПЛА · ВТОРАЯ ФАЗА', '#ffb347', 2200);
         break;
       case 'combatStart':
         if (ev.kind === 'boss') {
-          app.ui.toast(run.biome.boss.name, '#ff9b6b', 2400);
+          app.ui.toast(run.biome.boss.name, '#e8c9a0', 2400);
           app.audio.sfx('roar');
         } else if (ev.kind === 'miniboss') {
           app.ui.toast('НАДСМОТРЩИК', '#ffb347', 1600);
@@ -273,16 +279,16 @@ function handleEvents(events) {
         break;
       case 'arenaCleared':
         app.audio.sfx('gate');
-        if (ev.kind !== 'boss') app.ui.toast(ev.kind === 'miniboss' ? 'НАДСМОТРЩИК ПОВЕРЖЕН' : 'ЯЧЕЙКА ЗАЧИЩЕНА', '#35ff9a', 1500);
+        if (ev.kind !== 'boss') app.ui.toast(ev.kind === 'miniboss' ? 'НАДСМОТРЩИК ПОВЕРЖЕН' : 'ЯЧЕЙКА ЗАЧИЩЕНА', '#cfe6ea', 1500);
         persistSnapshot();
         break;
       case 'biomeCleared':
-        app.ui.toast(`БИОМ ПРОЙДЕН · ${run.biome.name}`, '#ffe9a8', 2200);
+        app.ui.toast(`БИОМ ПРОЙДЕН · ${run.biome.name}`, '#e6d3a8', 2200);
         persistSnapshot();
         break;
       case 'biomeEntered':
         app.renderer.camInit = false;
-        app.ui.toast(`БИОМ ${ev.biome + 1} · ${ev.name}`, '#9fe8ff', 2400);
+        app.ui.toast(`БИОМ ${ev.biome + 1} · ${ev.name}`, '#cfe6ea', 2400);
         app.audio.setMode('explore');
         persistSnapshot();
         break;
@@ -301,19 +307,19 @@ function handleEvents(events) {
         break;
       case 'soulsReclaimed':
         app.audio.sfx('pickup');
-        app.ui.toast(`ДУШИ ВОЗВРАЩЕНЫ +${ev.amount}`, '#d7b8ff', 1600);
+        app.ui.toast(`ДУШИ ВОЗВРАЩЕНЫ +${ev.amount}`, '#c7d3d8', 1600);
         persistSnapshot();
         break;
       case 'soulsDropped':
-        app.ui.toast('ДУШИ ОСТАЛИСЬ НА МЕСТЕ ГИБЕЛИ', '#c9a1ff', 1900);
+        app.ui.toast('ДУШИ ОСТАЛИСЬ НА МЕСТЕ ГИБЕЛИ', '#b9c7cf', 1900);
         break;
       case 'weaponSwapped':
         app.audio.sfx('chest');
-        app.ui.toast(`ОРУЖИЕ: ${ev.name}`, '#ffd84a', 1900);
+        app.ui.toast(`ОРУЖИЕ: ${ev.name}`, '#e6c9a0', 1900);
         break;
       case 'altarOffering':
         app.audio.sfx('pickup');
-        app.ui.toast('ДАР ПРИНЯТ · +40 ДУШ', '#ffd84a', 1500);
+        app.ui.toast('ДАР ПРИНЯТ · +40 ДУШ', '#e6c9a0', 1500);
         break;
       case 'combo':
         break;
@@ -324,13 +330,13 @@ function handleEvents(events) {
         break;
     }
     if (ev.type === 'hitEnemy' && ev.staggered && ev.heavy) {
-      app.fx.text(ev.x, 80, 'СТОЙКА СЛОМАНА', '#ffd84a');
+      app.fx.text(ev.x, 80, 'СТОЙКА СЛОМАНА', '#ffb347');
     }
     if (ev.type === 'hitEnemy' && !ev.blocked) {
       // combo hint on third light hit
       const p = run.player;
       if (p.state === 'attack' && p.attack && p.attack.kind === 'light' && p.attack.step === 2) {
-        app.fx.text(p.x, 92, 'ФИНИШЕР', '#9fe8ff');
+        app.fx.text(p.x, 92, 'ФИНИШЕР', '#cfe6ea');
       }
     }
   }
@@ -376,6 +382,26 @@ function onAction(action, arg) {
       app.audio.sfx('click');
       showMenu();
       break;
+    case 'forge':
+      app.audio.sfx('click');
+      showForge();
+      break;
+    case 'forge-back':
+      app.audio.sfx('click');
+      showMeta();
+      break;
+    case 'forge-buy': {
+      const res = buyOrUpgrade(app.meta, arg);
+      app.audio.sfx(res.ok ? 'chest' : 'empty');
+      if (res.ok) persistMeta();
+      ui.showScreen('forge', { meta: app.meta });
+      break;
+    }
+    case 'forge-equip': {
+      if (equipItem(app.meta, arg)) { app.audio.sfx('confirm'); persistMeta(); }
+      ui.showScreen('forge', { meta: app.meta });
+      break;
+    }
     case 'buy': {
       const res = buyUpgrade(app.meta, arg);
       app.audio.sfx(res.ok ? 'chest' : 'empty');
@@ -448,7 +474,7 @@ function frame(ts) {
         events = run.step(dtReal, app.input.get());
       } catch (e) {
         console.error('step error', e);
-        app.ui.toast(`ОШИБКА: ${e.message}`, '#ff5566', 3000);
+        app.ui.toast(`ОШИБКА: ${e.message}`, '#d96f6f', 3000);
       }
       app.input.endFrame();
     }
