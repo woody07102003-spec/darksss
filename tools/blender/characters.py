@@ -760,11 +760,11 @@ ANIMS = {
 FRAMING = {
     # name: (frame_px, ortho_scale(world units), cam_z, drawH(screen px), charH(world units), ground_z)
     # cam_z = ortho_scale/2 - bottom_margin, so the frame bottom sits just below the ground (z = 0)
-    'hero': (192, 4.6, 2.10, 72, 2.45, 0.0),
-    'husk': (192, 6.8, 3.15, 60, 2.0, 0.0),
-    'sentinel': (208, 5.2, 2.35, 68, 2.55, 0.0),
-    'spitter': (208, 5.6, 2.55, 62, 1.95, 0.0),
-    'hound': (224, 3.5, 1.25, 46, 1.3, -0.28),
-    'warden': (384, 7.6, 3.55, 108, 3.4, 0.0),
-    'boss': (640, 14.0, 6.40, 228, 5.8, 0.0),
+    'hero': (192, 4.6, 2.10, 92, 2.45, 0.0),
+    'husk': (256, 6.8, 3.15, 74, 2.0, 0.0),
+    'sentinel': (256, 5.2, 2.35, 84, 2.55, 0.0),
+    'spitter': (256, 5.6, 2.55, 76, 1.95, 0.0),
+    'hound': (256, 3.5, 1.25, 58, 1.3, -0.28),
+    'warden': (448, 7.6, 3.55, 134, 3.4, 0.0),
+    'boss': (640, 14.0, 6.40, 226, 5.8, 0.0),
 }

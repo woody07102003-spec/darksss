@@ -17,7 +17,7 @@
 | `tools/blender/render_sprites.py` | драйвер рендера: сцена, камера, свет, покадровые позы → `assets/sprites/frames/<char>/<anim>_<i>.png` + `manifest.json` |
 | `tools/blender/pack_atlas.py` | упаковка кадров (обрезка прозрачных полей, shelf-packing) → `atlas.png`, `atlas.json`, `contact-sheet.png` |
 | `assets/sprites/frames/` | 146 PNG-кадров (RGBA) — по персонажу/анимации |
-| `assets/sprites/atlas.png` | атлас 4088×1144 px (RGBA, ~2.7 МБ) |
+| `assets/sprites/atlas.png` | атлас 4088×1248 px (RGBA, ~3.0 МБ, 146 кадров) |
 | `assets/sprites/atlas.json` | прямоугольники кадров, якорь, масштаб, fps/loop анимаций |
 | `assets/sprites/manifest.json` | манифест рендера (размеры кадра, ortho scale, world height, drawH) |
 | `assets/sprites/contact-sheet.png` | превью-сетка всех анимаций (контакт-лист) |
@@ -25,7 +25,7 @@
 ## Перегенерация
 
 ```bash
-# всё: рендер (~85 с на 4 CPU) + упаковка атласа
+# всё: рендер (~94 с, 1 поток, 12 сэмплов) + упаковка атласа
 blender -b -P tools/blender/render_sprites.py
 python3 tools/blender/pack_atlas.py
 
@@ -52,13 +52,13 @@ blender -b -P tools/blender/render_sprites.py -- --only boss --samples 8
 
 | Персонаж | Кадр рендера | Анимации (кадров) | drawH, px | scale | Доля экрана (390 px) |
 |---|---|---|---|---|---|
-| `hero` | 192 | idle 4 · run 6 · attack1 4 · attack2 4 · attack3 5 · heavy 5 · roll 5 · hurt 2 · death 5 · heal 4 = 44 | 72 | 0.704 | 18.5 % |
-| `husk` | 192 | move 4 · attack 4 · hurt 2 · death 4 = 14 | 60 | 1.063 | 15 % |
-| `sentinel` | 208 | move 4 · attack 4 · hurt 2 · death 4 = 14 | 68 | 0.667 | 17 % |
-| `spitter` | 208 | move 4 · attack 4 · hurt 2 · death 4 = 14 | 62 | 0.856 | 16 % |
-| `hound` | 224 | move 4 · attack 4 · hurt 2 · death 4 = 14 | 46 | 0.553 | 12 % |
-| `warden` (мини-босс) | 384 | move 4 · attack1 5 · attack2 4 · hurt 2 · death 5 = 20 | 108 | 0.629 | 28 % |
-| `boss` (Пепельный Звонарь) | 640 | move 4 · attack1 5 · attack2 5 · phase2 4 · hurt 2 · death 6 = 26 | 228 | 0.860 | 58 % (в 3.2 раза выше героя) |
+| `hero` | 192 | idle 4 · run 6 · attack1 4 · attack2 4 · attack3 5 · heavy 5 · roll 5 · hurt 2 · death 5 · heal 4 = 44 | 92 | 0.900 | 23.6 % |
+| `husk` | 256 | move 4 · attack 4 · hurt 2 · death 4 = 14 | 74 | 0.983 | 19 % |
+| `sentinel` | 256 | move 4 · attack 4 · hurt 2 · death 4 = 14 | 84 | 0.669 | 21.5 % |
+| `spitter` | 256 | move 4 · attack 4 · hurt 2 · death 4 = 14 | 76 | 0.853 | 19.5 % |
+| `hound` | 256 | move 4 · attack 4 · hurt 2 · death 4 = 14 | 58 | 0.610 | 14.9 % |
+| `warden` (мини-босс) | 448 | move 4 · attack1 5 · attack2 4 · hurt 2 · death 5 = 20 | 134 | 0.669 | 34.4 % |
+| `boss` (Пепельный Звонарь) | 640 | move 4 · attack1 5 · attack2 5 · phase2 4 · hurt 2 · death 6 = 26 | 226 | 0.852 | 58 % (в 2.45 раза выше героя) |
 
 Все персонажи смотрят вправо (+X); влево — отражением по X в рендерере.
 

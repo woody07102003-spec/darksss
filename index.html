@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05070a">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="DARKSSS — side-scrolling action roguelike: боевая грамматика Dark Souls III в неоновом индустриальном мире.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DARKSSS">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>DARKSSS</title>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="Игровое поле"></canvas>
+
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="bar hp"><div class="bar-fill" id="hp-fill"></div><span id="hp-text">100 / 100</span></div>
+        <div class="bar stamina"><div class="bar-fill" id="stamina-fill"></div></div>
+        <div class="hud-sub"><span id="weapon-name">ТЛЕЮЩИЙ КЛИНОК</span></div>
+      </div>
+      <div class="hud-center">
+        <div id="area-label">1-1 · ХОЛОДНЫЙ ЦЕХ</div>
+        <div id="boss-bar" class="hidden">
+          <div class="boss-name" id="boss-name">ПЕПЕЛЬНЫЙ ЗВОНАРЬ</div>
+          <div class="boss-track"><div class="boss-fill" id="boss-fill"></div><div class="boss-notch"></div></div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="stat souls"><i>◈</i><span id="souls-val">0</span></div>
+        <div class="stat embers"><i>✦</i><span id="embers-val">2</span></div>
+        <button id="btn-pause" aria-label="Пауза"><span></span><span></span></button>
+      </div>
+      <div id="combo-label"></div>
+      <div id="toast"></div>
+    </div>
+
+    <div id="touch" class="hidden">
+      <div id="stick-zone">
+        <div id="stick-base"><div id="stick-knob"></div></div>
+      </div>
+      <div class="btn-cluster">
+        <button class="touch-btn hex btn-flask" id="btn-flask" aria-label="Фляга">
+          <span class="hex-in">
+            <svg viewBox="0 0 24 24"><path d="M10 3h4M11 3v6l-5 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="16.4" r="2.1" fill="currentColor"/></svg>
+          </span>
+          <span class="badge" id="flask-count">2</span>
+        </button>
+        <button class="touch-btn hex btn-roll" id="btn-roll" aria-label="Рывок">
+          <span class="hex-in">
+            <svg viewBox="0 0 24 24"><path d="M3 12h10M9 7l5 5-5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+        <button class="touch-btn hex btn-heavy" id="btn-heavy" aria-label="Тяжёлая атака">
+          <span class="hex-in">
+            <svg viewBox="0 0 24 24"><path d="M12 2c2 5 6 7 6 12a6 6 0 0 1-12 0c0-3 2-5 3-8 1 2 2 2 3-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+        <button class="touch-btn hex btn-attack" id="btn-attack" aria-label="Атака">
+          <span class="hex-in">
+            <svg viewBox="0 0 24 24"><path d="M4 20l4-4M6.5 13.5l4 4M9.5 15.5L18 7l2-3-1 4.5-8.5 8.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div id="screens"></div>
+    <div id="rotate"><div>↻<br>ПОВЕРНИТЕ УСТРОЙСТВО<br><small>DARKSSS играется в ландшафтной ориентации</small></div></div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
