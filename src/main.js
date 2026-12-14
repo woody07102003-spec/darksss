@@ -15,6 +15,30 @@ import { UI } from './ui.js';
 import { AudioSys } from './audio.js';
 import { getStorage } from './storage.js';
 
+// --- diagnostics: show the first uncaught error/rejection on screen (on iOS there is no console to look at)
+let __fatalShown = false;
+function showFatal(msg) {
+  if (__fatalShown) return;
+  __fatalShown = true;
+  try {
+    const d = document.createElement('div');
+    d.id = 'fatal';
+    d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;background:#3a0a10;color:#ffd9d9;'
+      + 'font:12px/1.35 monospace;padding:8px 10px;white-space:pre-wrap;word-break:break-word;pointer-events:none;';
+    d.textContent = `ОШИБКА: ${msg}`;
+    (document.body || document.documentElement).appendChild(d);
+  } catch (e) { /* ignore */ }
+}
+window.addEventListener('error', (e) => {
+  const where = e.filename ? `${String(e.filename).split('/').pop()}:${e.lineno}:${e.colno}` : '';
+  const stack = e.error && e.error.stack ? `\n${String(e.error.stack).split('\n').slice(1, 4).join('\n')}` : '';
+  showFatal(`${e.message || 'error'} ${where}${stack}`);
+});
+window.addEventListener('unhandledrejection', (e) => {
+  const r = e.reason;
+  showFatal(`promise: ${(r && (r.stack || r.message)) || r}`);
+});
+
 const app = {
   state: 'boot',
   storage: null,

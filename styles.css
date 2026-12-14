@@ -234,15 +234,15 @@ html, body {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 44%;
-  height: 90%;
+  width: 50%;
+  height: 100%;
   pointer-events: auto;
   touch-action: none;
 }
 #stick-base {
   position: absolute;
-  left: 70px;
-  top: 88%;
+  left: 96px;
+  top: 64%;
   width: 92px;
   height: 92px;
   margin-left: -46px;

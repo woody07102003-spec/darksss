@@ -19,13 +19,12 @@ export class Input {
   _bindStick() {
     const zone = this.zone;
     if (!zone) return;
-    const radius = 42;
+    const radius = 46;
     const place = (x, y) => {
       const r = zone.getBoundingClientRect();
-      const maxX = r.width - 54;
-      const minX = 54;
-      this.stick.ox = Math.max(r.left + minX, Math.min(r.left + maxX, x));
-      this.stick.oy = Math.max(r.top + 70, Math.min(r.bottom - 54, y));
+      const pad = 52;
+      this.stick.ox = Math.max(r.left + pad, Math.min(r.left + r.width - pad, x));
+      this.stick.oy = Math.max(r.top + pad, Math.min(r.top + r.height - pad, y));
       if (this.base) {
         this.base.style.left = `${this.stick.ox - r.left}px`;
         this.base.style.top = `${this.stick.oy - r.top}px`;
