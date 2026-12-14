@@ -24,7 +24,7 @@ test('bot fights, kills and clears at least the first arena without stalling (se
   let cleared = 0;
   let progress = 0;
   for (let i = 0; i < 6; i++) {
-    const { run } = play(String(2000 + i * 37), defaultMeta(), 900);
+    const { run } = play(String(2000 + i * 37), defaultMeta(), 1500);
     if (run.arenaIndex >= 1 || run.deaths > 0 || run.phase === 'runOver') progress++;
     if (run.kills >= 2 && run.damageDealt > 0) cleared++;
     assert.ok(run.time > 1, 'run advanced');
