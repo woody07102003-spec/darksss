@@ -88,28 +88,28 @@ def setup_render(res_px, samples, threads=1):
     sc.render.threads = max(1, threads)
 
 
-def setup_camera_and_lights(scale, cz):
+def setup_camera_and_lights(scale, cz, cx=0.0):
     cam_data = bpy.data.cameras.new('Cam')
     cam_data.type = 'ORTHO'
     cam_data.ortho_scale = scale
     cam = bpy.data.objects.new('Cam', cam_data)
     bpy.context.scene.collection.objects.link(cam)
-    cam.location = (0.0, -16.0, cz)
+    cam.location = (cx, -16.0, cz)
     cam.rotation_euler = (math.radians(90), 0.0, 0.0)
     bpy.context.scene.camera = cam
 
     # soft cool key from the camera-left, warm low fill from the right: gives the black body a little shape
     key = bpy.data.lights.new('Key', 'SUN')
-    key.energy = 1.1
-    key.color = (0.72, 0.86, 1.0)
+    key.energy = 2.4
+    key.color = (0.74, 0.88, 1.0)
     key.angle = 0.0  # hard light: no stochastic soft shadows -> reproducible pixels
     ko = bpy.data.objects.new('Key', key)
     bpy.context.scene.collection.objects.link(ko)
     ko.rotation_euler = (math.radians(62), 0.0, math.radians(-38))
 
     fill = bpy.data.lights.new('Fill', 'SUN')
-    fill.energy = 0.55
-    fill.color = (1.0, 0.62, 0.42)
+    fill.energy = 1.1
+    fill.color = (1.0, 0.66, 0.45)
     fill.angle = 0.0
     fo = bpy.data.objects.new('Fill', fill)
     bpy.context.scene.collection.objects.link(fo)
@@ -117,19 +117,19 @@ def setup_camera_and_lights(scale, cz):
 
 
 def render_character(name, out_dir, samples, only_anims=None, threads=1):
-    res_px, scale, cz, draw_h, char_h, ground_z = chars.FRAMING[name]
+    res_px, scale, cz, cx, draw_h, char_h, ground_z = chars.FRAMING[name]
     reset_scene()
     setup_render(res_px, samples, threads)
-    setup_camera_and_lights(scale, cz)
+    setup_camera_and_lights(scale, cz, cx)
     rig = chars.build_character(name)
     pose_fn = chars.POSE_FN[name]
 
     from_bottom = (ground_z - (cz - scale / 2.0)) / scale
-    anchor = [0.5, round(1.0 - from_bottom, 4)]
+    anchor = [round(0.5 - cx / scale, 4), round(1.0 - from_bottom, 4)]
     render_px_per_unit = res_px / scale
     px_per_unit_screen = draw_h / char_h
     meta = {
-        'frameW': res_px, 'frameH': res_px, 'orthoScale': scale, 'camZ': cz,
+        'frameW': res_px, 'frameH': res_px, 'orthoScale': scale, 'camZ': cz, 'camX': cx,
         'drawH': draw_h, 'charH': char_h, 'groundZ': ground_z,
         'pxPerUnit': round(px_per_unit_screen, 3),
         'scale': round(px_per_unit_screen / render_px_per_unit, 4),

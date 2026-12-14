@@ -85,8 +85,8 @@ def main():
         json.dump(out, f, indent=1, sort_keys=True)
 
     # ---- contact sheet: one row per (character, anim), all frames ----
-    cell = 104
-    label_w = 150
+    cell = 118
+    label_w = 140
     rows = []
     order = {
         'hero': ['idle', 'run', 'attack1', 'attack2', 'attack3', 'heavy', 'roll', 'hurt', 'heal', 'death'],
@@ -105,11 +105,11 @@ def main():
     max_cols = max(len(r[2]) for r in rows)
     sheet_w = label_w + max_cols * (cell + 4)
     sheet_h = len(rows) * (cell + 4) + 8
-    sheet = Image.new('RGBA', (sheet_w, sheet_h), (18, 22, 30, 255))
+    sheet = Image.new('RGBA', (sheet_w, sheet_h), (14, 21, 24, 255))
     draw = ImageDraw.Draw(sheet)
     for ri, (cname, anim, files) in enumerate(rows):
         yy = 4 + ri * (cell + 4)
-        draw.text((6, yy + cell // 2 - 6), f'{cname}\n{anim}', fill=(220, 225, 240, 255))
+        draw.text((6, yy + cell // 2 - 6), f'{cname}\n{anim}', fill=(214, 228, 232, 255))
         for ci, rel in enumerate(files):
             im = Image.open(os.path.join(SPRITES, 'frames', rel)).convert('RGBA')
             resample = getattr(Image, 'Resampling', Image).LANCZOS
