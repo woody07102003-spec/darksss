@@ -33,3 +33,4 @@ build/
 *.log
 tmp/
 .cache/
+.playwright-cli/

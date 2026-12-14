@@ -5,21 +5,27 @@
 
 ## Контекст
 
-- Назначение: серьёзная игра под iPhone (PWA), концепт на согласовании (`docs/concepts.md`)
+- Назначение: мобильная (iPhone, PWA) side-scrolling action roguelike — Dark Souls III × Undestroyed
+- Задание целиком: `docs/PROMPT.md` (читать первым, следовать ему)
+- Исследование: `docs/research.md` · инструменты/скиллы: `docs/TOOLS.md` · оценка: `docs/rubric.md`
 - Стек: Canvas 2D + ES-модули, без фреймворков; `*_core.js` без DOM, node-тесты
-- Команда запуска: `python3 -m http.server --bind 127.0.0.1 8000`
-- Команда тестов: `node tools/test_*.js`
+- Спрайты персонажей/врагов/босса — только Blender → атлас (`tools/blender/*.py`), не рисовать кодом
+- Команда запуска: `python3 -m http.server 8000 --bind 127.0.0.1`
+- Команда тестов: `node --test` / `node tools/test_*.js`, бот: `node tools/bot_run.js`
 
 ## Правила
 
 - Не коммитить секреты (`.env`, ключи, токены) — они в `.gitignore`.
 - Не переписывать чужие файлы без необходимости; правки — минимальные и по делу.
 - Перед крупной переделкой — сначала прочитать код, потом менять.
-- Коммиты: `type(scope): короткое описание` (feat/fix/docs/chore/refactor/test).
-- Только касания, портретная ориентация, PWA для iPhone Safari; localStorage-ключи с префиксом `darksss-`.
+- Коммиты: `type(scope): короткое описание` (feat/fix/docs/chore/refactor/test/art).
+- Только касания, ландшафт, PWA для iPhone Safari; localStorage-ключи с префиксом `darksss-`.
 - Логика в `*_core.js` (без DOM) — чтобы держать node-тесты и бота для баланса.
+- Скиллы: superpowers — обязательный набор (начинать с `using-superpowers`); gamedev/blender/playwright —
+  по `docs/PROMPT.md` и `docs/TOOLS.md`. В отчёте указывать, какие скиллы и где применялись.
 
 ## Журнал решений
 
 - 2026-12-14 — проект создан из шаблона.
-- 2026-12-14 — записаны три концепта в `docs/concepts.md`, выбор за пользователем.
+- 2026-12-14 — концепт выбран: side-view action roguelike в духе DS3 × Undestroyed.
+- 2026-12-14 — в `docs/` собраны research, PROMPT, TOOLS, rubric, скриншоты-референс.
