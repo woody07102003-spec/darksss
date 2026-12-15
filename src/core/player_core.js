@@ -3,7 +3,7 @@
 import { PLAYER, WEAPONS, CARDS } from './data_core.js';
 import { meleeBox } from './combat_core.js';
 
-const EMPTY_INPUT = { move: 0, attack: false, attackHeld: false, heavy: false, heavyHeld: false, roll: false, heal: false };
+const EMPTY_INPUT = { move: 0, attack: false, attackHeld: false, heavy: false, heavyHeld: false, roll: false, heal: false, jump: false };
 
 function sign(v) {
   return v > 0 ? 1 : v < 0 ? -1 : 0;
@@ -30,6 +30,7 @@ export class Player {
     this.stamina = this.maxStamina;
     this.flasks = this.maxFlasks;
     this.x = 0;
+    this.y = 0;
     this.facing = 1;
     this.state = 'idle';
     this.st = 0;
@@ -44,7 +45,7 @@ export class Player {
     this.healed = false;
     this.healAmount = PLAYER.flaskHeal;
     this.afterRollPending = false;
-    this.buf = { attack: 0, roll: 0, heal: 0, heavy: 0 };
+    this.buf = { attack: 0, roll: 0, heal: 0, heavy: 0, jump: 0 };
     this.emit = () => {};
     this.setWeapon(this.weaponId);
   }
@@ -84,7 +85,7 @@ export class Player {
   }
 
   isBusy() {
-    return ['attack', 'heavy', 'heavyCharge', 'roll', 'hurt', 'heal', 'dead'].includes(this.state);
+    return ['attack', 'heavy', 'heavyCharge', 'roll', 'jump', 'hurt', 'heal', 'dead'].includes(this.state);
   }
 
   spend(amount) {
@@ -136,6 +137,15 @@ export class Player {
     return true;
   }
 
+  tryStartJump() {
+    this.state = 'jump';
+    this.st = 0;
+    this.y = 0;
+    this.attack = null;
+    this.emit('jump', { x: this.x });
+    return true;
+  }
+
   tryStartHeal() {
     if (this.flasks <= 0) { this.emit('noFlask'); return false; }
     this.flasks -= 1;
@@ -163,6 +173,7 @@ export class Player {
     }
     this.state = 'hurt';
     this.st = 0;
+    this.y = 0;
     this.attack = null;
     const fromX = opts.fromX ?? this.x;
     const kb = opts.kb ?? 10;
@@ -196,6 +207,7 @@ export class Player {
     if (input.roll) this.buf.roll = PLAYER.inputBuffer;
     if (input.heal) this.buf.heal = PLAYER.inputBuffer;
     if (input.heavy) this.buf.heavy = PLAYER.inputBuffer;
+    if (input.jump) this.buf.jump = PLAYER.inputBuffer;
 
     if (this.state === 'dead') { this.st += dt; return; }
 
@@ -230,6 +242,26 @@ export class Player {
         this.state = 'idle';
         this.st = 0;
         if ((this.mods.afterRoll || 0) > 0) this.afterRollPending = true;
+        regenAllowed = true;
+      } else {
+        return;
+      }
+    }
+
+    if (this.state === 'jump') {
+      const J = PLAYER.jump;
+      this.st += dt;
+      const mv = sign(input.move || 0);
+      if (mv !== 0) {
+        this.facing = mv;
+        this.x = this.clampX(this.x + mv * PLAYER.speed * J.airSpeedMul * dt, bounds);
+      }
+      const u = Math.min(1, this.st / J.dur);
+      this.y = 4 * J.height * u * (1 - u);
+      if (this.st >= J.dur) {
+        this.state = 'idle';
+        this.st = 0;
+        this.y = 0;
         regenAllowed = true;
       } else {
         return;
@@ -352,6 +384,10 @@ export class Player {
     if (this.buf.roll > 0) {
       this.buf.roll = 0;
       if (this.tryStartRoll(input)) return;
+    }
+    if (this.buf.jump > 0) {
+      this.buf.jump = 0;
+      if (this.tryStartJump()) return;
     }
     if (this.buf.attack > 0) {
       this.buf.attack = 0;

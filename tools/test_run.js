@@ -334,6 +334,25 @@ test('full run: three biomes, victory after the final boss, win bonus in ashes',
   assert.equal(step(run, 1).length, 0, 'victory freezes the run');
 });
 
+test('a jump clears the spikes; landing back on them hurts', () => {
+  const { seed, spike } = findSeedWithSpikes();
+  const run = mkRun({ seed });
+  step(run, 0.7);
+  const p = run.player;
+  // mid-hop above the spikes: hero is at jump height, hazard check must not hit
+  p.x = spike.x + spike.w / 2;
+  p.state = 'jump';
+  p.st = PLAYER.jump.dur * 0.5;
+  p.y = PLAYER.jump.height;
+  const evAir = step(run, 0.12);
+  assert.ok(!evAir.some((e) => e.type === 'hazardHit' && e.kind === 'spikes'), 'spikes must not hit while airborne');
+  assert.equal(run.player.hp, PLAYER.maxHp);
+  // land and stand on the spikes: the next frames hurt again
+  const evLand = step(run, 0.8);
+  assert.ok(evLand.some((e) => e.type === 'hazardHit' && e.kind === 'spikes'));
+  assert.ok(run.player.hp < PLAYER.maxHp);
+});
+
 test('spikes tick damage with a cooldown; saw and press hazard timelines are bounded', () => {
   const { seed, spike } = findSeedWithSpikes();
   const run = mkRun({ seed });

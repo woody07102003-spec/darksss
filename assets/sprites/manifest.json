@@ -171,15 +171,31 @@
      "loop": false
     },
     "idle": {
-     "count": 4,
-     "fps": 8,
+     "count": 6,
+     "fps": 5,
      "frames": [
       "hero/idle_0.png",
       "hero/idle_1.png",
       "hero/idle_2.png",
-      "hero/idle_3.png"
+      "hero/idle_3.png",
+      "hero/idle_4.png",
+      "hero/idle_5.png"
      ],
      "loop": true
+    },
+    "jump": {
+     "count": 7,
+     "fps": 14,
+     "frames": [
+      "hero/jump_0.png",
+      "hero/jump_1.png",
+      "hero/jump_2.png",
+      "hero/jump_3.png",
+      "hero/jump_4.png",
+      "hero/jump_5.png",
+      "hero/jump_6.png"
+     ],
+     "loop": false
     },
     "roll": {
      "count": 5,
@@ -194,15 +210,21 @@
      "loop": false
     },
     "run": {
-     "count": 6,
-     "fps": 14,
+     "count": 12,
+     "fps": 18,
      "frames": [
       "hero/run_0.png",
       "hero/run_1.png",
       "hero/run_2.png",
       "hero/run_3.png",
       "hero/run_4.png",
-      "hero/run_5.png"
+      "hero/run_5.png",
+      "hero/run_6.png",
+      "hero/run_7.png",
+      "hero/run_8.png",
+      "hero/run_9.png",
+      "hero/run_10.png",
+      "hero/run_11.png"
      ],
      "loop": true
     }

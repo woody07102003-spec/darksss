@@ -3,6 +3,9 @@
 
 export const ENEMY_TYPES = ['husk', 'sentinel', 'spitter', 'hound'];
 
+// Height (player y, px above the floor) above which ground hazards cannot reach the hero.
+export const HAZARD_CLEAR = { spikes: 26, sawRadiusMul: 1.5 };
+
 export const PLAYER = {
   maxHp: 100,
   maxStamina: 100,
@@ -17,6 +20,8 @@ export const PLAYER = {
   flaskHealAt: 0.35,
   flaskRecovery: 0.35,
   roll: { cost: 20, dur: 0.36, iframeStart: 0.03, iframeEnd: 0.24, dist: 132, recovery: 0.08 },
+  // short hop over ground hazards (no stamina cost, air control is a bit faster than walking)
+  jump: { height: 78, dur: 0.62, airSpeedMul: 1.2 },
   hurtStun: 0.28,
   invulnAfterHit: 0.35,
   heavyMaxCharge: 0.9,

@@ -2,7 +2,7 @@
 // Edge flags (attack/heavy/roll/heal) stay latched until endFrame() so presses during hit-stop are never lost.
 export class Input {
   constructor() {
-    this.state = { move: 0, attack: false, attackHeld: false, heavy: false, heavyHeld: false, roll: false, heal: false };
+    this.state = { move: 0, attack: false, attackHeld: false, heavy: false, heavyHeld: false, roll: false, heal: false, jump: false };
     this.stick = { id: null, ox: 0, oy: 0, hold: 0 };
     this.keys = { left: false, right: false };
     this.kb = { attack: false, heavy: false };
@@ -93,6 +93,7 @@ export class Input {
     bind('btn-attack', 'attack', 'attackHeld');
     bind('btn-heavy', 'heavy', 'heavyHeld');
     bind('btn-roll', 'roll', null);
+    bind('btn-jump', 'jump', null);
     bind('btn-flask', 'heal', null);
     const pause = document.getElementById('btn-pause');
     if (pause) pause.addEventListener('click', (e) => { e.preventDefault(); if (this.onPause) this.onPause(); });
@@ -106,6 +107,7 @@ export class Input {
       else if (k === 'j' || k === 'z' || k === ' ') { if (!this.kb.attack) this.state.attack = true; this.kb.attack = true; this.state.attackHeld = true; }
       else if (k === 'k' || k === 'x') { if (!this.kb.heavy) this.state.heavy = true; this.kb.heavy = true; this.state.heavyHeld = true; }
       else if (k === 'l' || k === 'shift') { if (!e.repeat) this.state.roll = true; }
+      else if (k === 'w' || k === 'arrowup') { if (!e.repeat) this.state.jump = true; }
       else if (k === 'e' || k === 'q') { if (!e.repeat) this.state.heal = true; }
       else if (k === 'escape' || k === 'p') { if (!e.repeat && this.onPause) this.onPause(); }
       if ([' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(k)) e.preventDefault();
@@ -132,10 +134,11 @@ export class Input {
     this.state.heavy = false;
     this.state.roll = false;
     this.state.heal = false;
+    this.state.jump = false;
   }
 
   reset() {
-    this.state = { move: 0, attack: false, attackHeld: false, heavy: false, heavyHeld: false, roll: false, heal: false };
+    this.state = { move: 0, attack: false, attackHeld: false, heavy: false, heavyHeld: false, roll: false, heal: false, jump: false };
     this.keys.left = false;
     this.keys.right = false;
     this.kb.attack = false;

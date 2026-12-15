@@ -323,3 +323,54 @@ test('cards modify stats and damage: vigor, sharp, iron_skin', () => {
   const m = events.filter((e) => e.type === 'playerMelee').pop();
   assert.equal(m.dmg, Math.round(12 * 1.18));
 });
+
+test('jump: hop from idle lifts the hero, lands at y=0, no double jump, costs no stamina', () => {
+  const { ctx, events } = makeCtx();
+  const p = new Player();
+  p.x = 500;
+  p.update(1 / 120, { jump: true }, ctx);
+  assert.equal(p.state, 'jump');
+  assert.ok(events.some((e) => e.type === 'jump'));
+  assert.equal(p.stamina, PLAYER.maxStamina, 'jump costs no stamina');
+  let peak = 0;
+  const dt = 1 / 120;
+  const n = Math.round(PLAYER.jump.dur / dt) + 2;
+  for (let i = 0; i < n; i++) {
+    p.update(dt, { jump: i === 5 }, ctx); // second press mid-air must not restart the hop
+    peak = Math.max(peak, p.y);
+  }
+  assert.ok(peak > PLAYER.jump.height * 0.9 && peak <= PLAYER.jump.height + 1e-6, `peak=${peak}`);
+  assert.equal(p.state, 'idle');
+  assert.equal(p.y, 0);
+  assert.equal(events.filter((e) => e.type === 'jump').length, 1);
+});
+
+test('jump: air control moves the hero horizontally at airSpeedMul and sets facing', () => {
+  const { ctx } = makeCtx();
+  const p = new Player();
+  p.x = 500;
+  p.update(1 / 120, { jump: true }, ctx);
+  const x0 = p.x;
+  const dt = 1 / 120;
+  const n = Math.round((PLAYER.jump.dur * 0.5) / dt);
+  for (let i = 0; i < n; i++) p.update(dt, { move: -1 }, ctx);
+  assert.equal(p.facing, -1);
+  const dx = x0 - p.x;
+  assert.ok(Math.abs(dx - PLAYER.speed * PLAYER.jump.airSpeedMul * (n * dt)) < 4, `dx=${dx}`);
+});
+
+test('jump: cannot start mid-attack; press at the end of recovery is buffered into a hop', () => {
+  const { ctx } = makeCtx();
+  const p = new Player();
+  p.x = 500;
+  p.update(1 / 120, { attack: true }, ctx);
+  assert.equal(p.state, 'attack');
+  p.update(1 / 120, { jump: true }, ctx);
+  assert.equal(p.state, 'attack', 'jump must not cancel a committed attack');
+  // ember_blade light[0]: 0.10 + 0.09 + 0.20 = 0.39 s — wait until the tail of recovery
+  step(p, {}, 0.32, ctx);
+  p.update(1 / 120, { jump: true }, ctx);
+  assert.equal(p.state, 'attack');
+  step(p, {}, 0.12, ctx);
+  assert.equal(p.state, 'jump', 'buffered jump starts after the attack ends');
+});

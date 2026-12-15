@@ -5,7 +5,7 @@ import { Rng } from './rng_core.js';
 import { generateBiome } from './gen_core.js';
 import {
   BIOMES, CARDS, CARD_IDS, PLAYER, WEAPONS,
-  ASHES_PER_SOUL, ASHES_BIOME_BONUS, ASHES_WIN_BONUS,
+  ASHES_PER_SOUL, ASHES_BIOME_BONUS, ASHES_WIN_BONUS, HAZARD_CLEAR,
 } from './data_core.js';
 import { Player } from './player_core.js';
 import { Enemy, Boss } from './enemy_core.js';
@@ -17,7 +17,7 @@ export const BONFIRE_REST_DWELL = 0.55;
 export const ALTAR_FRACTION = 0.58;
 export const STAKE_X = 0.5;
 
-const EMPTY_INPUT = { move: 0, attack: false, attackHeld: false, heavy: false, heavyHeld: false, roll: false, heal: false };
+const EMPTY_INPUT = { move: 0, attack: false, attackHeld: false, heavy: false, heavyHeld: false, roll: false, heal: false, jump: false };
 
 // Deterministic hazard positions from arena time (renderer and logic share this).
 export function hazardState(h, t) {
@@ -124,6 +124,7 @@ export class Run {
     this.triggered = false;
     const p = this.player;
     p.x = arena.spawnX;
+    p.y = 0;
     p.facing = 1;
     p.state = 'idle';
     p.st = 0;
@@ -131,7 +132,7 @@ export class Run {
     p.comboNext = 0;
     p.comboTimer = 0;
     p.invuln = 0;
-    p.buf = { attack: 0, roll: 0, heal: 0, heavy: 0 };
+    p.buf = { attack: 0, roll: 0, heal: 0, heavy: 0, jump: 0 };
   }
 
   _spawnArenaEnemies() {
@@ -414,13 +415,14 @@ export class Run {
     for (const h of this.arena.hazards) {
       const st = hazardState(h, this.arenaTime);
       if (h.type === 'spikes') {
-        if (p.x + 6 > h.x && p.x - 6 < h.x + h.w && this.hazardCooldown <= 0) {
+        // a jump (or any y above the spike tips) clears the spikes
+        if ((p.y || 0) < HAZARD_CLEAR.spikes && p.x + 6 > h.x && p.x - 6 < h.x + h.w && this.hazardCooldown <= 0) {
           this.hazardCooldown = 0.7;
           p.hurt(14, { fromX: p.x + 0.5, kb: 16, bounds, reason: 'hazard:spikes' });
           emit('hazardHit', { kind: 'spikes', x: p.x });
         }
       } else if (h.type === 'saw') {
-        if (Math.abs(p.x - st.x) < h.r + 8 && this.hazardCooldown <= 0) {
+        if ((p.y || 0) < h.r * HAZARD_CLEAR.sawRadiusMul && Math.abs(p.x - st.x) < h.r + 8 && this.hazardCooldown <= 0) {
           this.hazardCooldown = 0.8;
           p.hurt(16, { fromX: st.x, kb: 20, bounds, reason: 'hazard:saw' });
           emit('hazardHit', { kind: 'saw', x: st.x });

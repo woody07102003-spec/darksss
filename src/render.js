@@ -1033,7 +1033,11 @@ export class Renderer {
       case 'dead':
         return { name: 'death', progress: Math.min(0.999, p.st / 1.15) };
       case 'move':
-        return { name: 'run', t: time * 2.4 };
+        // run cycle is authored in atlas.json (12 frames @ 18 fps = 0.67 s per stride pair);
+        // playback is driven by wall time at 1x — no multiplier (2.4x made the legs vibrate)
+        return { name: 'run', t: time };
+      case 'jump':
+        return { name: 'jump', progress: Math.min(0.999, p.st / PLAYER.jump.dur) };
       default:
         return { name: 'idle', t: time };
     }
@@ -1041,14 +1045,18 @@ export class Renderer {
 
   drawPlayer(ctx, run, toScreen, time, def) {
     const p = run.player;
-    const [sx, sy] = toScreen(p.x, 0);
+    const py = p.y || 0;
+    const [sx, syGround] = toScreen(p.x, 0);
+    // jump lifts the sprite; the shadow stays on the floor and shrinks with height
+    const sy = syGround - py;
     const sp = this.sprites;
     const charMeta = sp.char('hero');
     const spriteH = charMeta?.drawH || 112;
     // shadow
+    const shK = 1 - 0.55 * Math.min(1, py / (PLAYER.jump.height || 78));
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.beginPath();
-    ctx.ellipse(sx, sy + 1, 22, 4.5, 0, 0, TAU);
+    ctx.ellipse(sx, syGround + 1, 22 * shK, 4.5 * shK, 0, 0, TAU);
     ctx.fill();
 
     // roll i-frame shimmer: faint cold ellipse

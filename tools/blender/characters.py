@@ -795,12 +795,32 @@ def hero_pose(anim, i, n, t):
         return _merge(GUARD, {'torso_ry': 10 + 2 * s, 'head_ry': 5 + s, 'armR_up': -16 - 2 * s,
                               'root_z': 0.015 * s, 'cape_ry': -10 - 4 * s, 'armL_up': 12 + 2 * s})
     if anim == 'run':
+        # smooth 2-phase cycle (12 frames): passing at t=0 / 0.5, contact at t=0.25 / 0.75
         s = math.sin(2 * math.pi * t)
         c = math.cos(2 * math.pi * t)
-        return {'torso_ry': 19, 'head_ry': -5, 'armL_up': 38 * s, 'armL_lo': -55,
-                'armR_up': -44 + 8 * s, 'armR_lo': -52, 'weapon_ry': 74,
-                'legR_up': -44 * s, 'legR_lo': 16 + 34 * max(0.0, c), 'legL_up': 44 * s, 'legL_lo': 16 + 34 * max(0.0, -c),
-                'root_z': 0.035 * abs(c), 'cape_ry': -30 - 10 * abs(s), 'pelvis_ry': 5}
+        return {'torso_ry': 19 + 2 * c, 'head_ry': -5 - c, 'armL_up': 34 * s, 'armL_lo': -52,
+                'armR_up': -40 + 8 * s, 'armR_lo': -50, 'weapon_ry': 72,
+                'legR_up': -44 * s, 'legR_lo': 22 + 16 * c, 'legL_up': 44 * s, 'legL_lo': 22 - 16 * c,
+                'root_z': 0.04 * abs(c), 'cape_ry': -28 - 8 * abs(s), 'pelvis_ry': 4 + 2 * c}
+    if anim == 'jump':
+        # crouch -> launch -> apex tuck -> falling -> land (7 frames, in-game progress-driven)
+        return _kf([
+            (0.0, _merge(GUARD, {'torso_ry': 26, 'head_ry': 2, 'pelvis_z': -0.14, 'root_z': -0.03, 'legR_up': -28, 'legR_lo': 52,
+                                 'legL_up': 16, 'legL_lo': 44, 'armR_up': 22, 'armR_lo': -52, 'armL_up': 34, 'armL_lo': -40,
+                                 'weapon_ry': 52, 'cape_ry': -16})),
+            (0.18, _merge(GUARD, {'torso_ry': 12, 'head_ry': -8, 'root_z': 0.06, 'legR_up': -20, 'legR_lo': 14,
+                                  'legL_up': 16, 'legL_lo': 16, 'armR_up': -46, 'armR_lo': -26, 'armL_up': -40, 'armL_lo': -28,
+                                  'weapon_ry': 34, 'cape_ry': -40})),
+            (0.46, _merge(GUARD, {'torso_ry': 16, 'head_ry': -4, 'root_z': 0.08, 'legR_up': -36, 'legR_lo': 62,
+                                  'legL_up': -8, 'legL_lo': 54, 'armR_up': -24, 'armR_lo': -44, 'armL_up': -20, 'armL_lo': -42,
+                                  'weapon_ry': 44, 'cape_ry': -46})),
+            (0.78, _merge(GUARD, {'torso_ry': 18, 'head_ry': 0, 'root_z': 0.02, 'legR_up': -24, 'legR_lo': 34,
+                                  'legL_up': 18, 'legL_lo': 36, 'armR_up': 4, 'armR_lo': -48, 'armL_up': 18, 'armL_lo': -38,
+                                  'weapon_ry': 50, 'cape_ry': -22})),
+            (1.0, _merge(GUARD, {'torso_ry': 26, 'head_ry': 2, 'pelvis_z': -0.14, 'root_z': -0.03, 'legR_up': -28, 'legR_lo': 52,
+                                 'legL_up': 16, 'legL_lo': 44, 'armR_up': 22, 'armR_lo': -52, 'armL_up': 34, 'armL_lo': -40,
+                                 'weapon_ry': 52, 'cape_ry': -16})),
+        ], t)
     if anim == 'attack1':
         return _kf([(0.0, _merge(GUARD, {'armR_up': 148, 'armR_lo': -38, 'torso_ry': -8, 'root_x': -0.04, 'weapon_ry': 18, 'legL_up': 18, 'legR_up': -12, 'cape_ry': -18})),
                     (0.42, _merge(GUARD, {'armR_up': -70, 'armR_lo': -12, 'torso_ry': 21, 'root_x': 0.14, 'legL_up': 28, 'legR_up': -26, 'weapon_ry': 12, 'cape_ry': -34, 'armL_up': 30})),
@@ -1008,9 +1028,9 @@ POSE_FN = {
 
 # Per-character animation list: (name, frames, fps, loop)
 ANIMS = {
-    'hero': [('idle', 4, 8, True), ('run', 6, 14, True), ('attack1', 4, 16, False), ('attack2', 4, 16, False),
-             ('attack3', 5, 16, False), ('heavy', 5, 14, False), ('roll', 5, 16, False), ('hurt', 2, 10, False),
-             ('death', 5, 9, False), ('heal', 4, 10, False)],
+    'hero': [('idle', 6, 5, True), ('run', 12, 18, True), ('jump', 7, 14, False), ('attack1', 4, 16, False),
+             ('attack2', 4, 16, False), ('attack3', 5, 16, False), ('heavy', 5, 14, False), ('roll', 5, 16, False),
+             ('hurt', 2, 10, False), ('death', 5, 9, False), ('heal', 4, 10, False)],
     'husk': [('move', 4, 9, True), ('attack', 4, 12, False), ('hurt', 2, 10, False), ('death', 4, 9, False)],
     'sentinel': [('move', 4, 7, True), ('attack', 4, 10, False), ('hurt', 2, 10, False), ('death', 4, 9, False)],
     'spitter': [('move', 4, 9, True), ('attack', 4, 12, False), ('hurt', 2, 10, False), ('death', 4, 9, False)],

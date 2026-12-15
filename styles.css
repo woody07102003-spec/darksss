@@ -297,6 +297,7 @@ html, body {
 .btn-attack { --col: #9ed6e0; right: 0; bottom: 0; width: 58px; height: 66px; background: rgba(150, 200, 208, 0.75); }
 .btn-heavy { --col: #d9a060; right: 60px; bottom: 4px; width: 46px; height: 54px; background: rgba(190, 140, 84, 0.7); }
 .btn-roll { --col: #9db4b8; right: 6px; bottom: 68px; width: 46px; height: 54px; background: rgba(130, 155, 160, 0.7); }
+.btn-jump { --col: #8fb5c0; right: 110px; bottom: 4px; width: 46px; height: 54px; background: rgba(120, 150, 160, 0.6); }
 .btn-flask { --col: #c97a7a; right: 62px; bottom: 66px; width: 44px; height: 52px; background: rgba(170, 100, 100, 0.65); }
 .btn-attack svg { width: 23px; height: 23px; }
 .btn-heavy.charging {

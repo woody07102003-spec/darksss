@@ -81,7 +81,7 @@ export class Bot {
   }
 
   _thinkRaw(run, dt) {
-    const inp = { move: 0, attack: false, attackHeld: false, heavy: false, heavyHeld: false, roll: false, heal: false };
+    const inp = { move: 0, attack: false, attackHeld: false, heavy: false, heavyHeld: false, roll: false, heal: false, jump: false };
     const p = run.player;
     if (p.dead || ['dying', 'runOver', 'victory', 'card'].includes(run.phase)) return inp;
     const arenaKey = `${run.biomeIndex}:${run.arenaIndex}`;

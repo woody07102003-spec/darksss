@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SPRITES = os.path.join(ROOT, 'assets', 'sprites')
-ATLAS_MAX_W = 4096
+ATLAS_MAX_W = 4000
 PAD = 2
 
 
@@ -89,7 +89,7 @@ def main():
     label_w = 140
     rows = []
     order = {
-        'hero': ['idle', 'run', 'attack1', 'attack2', 'attack3', 'heavy', 'roll', 'hurt', 'heal', 'death'],
+        'hero': ['idle', 'run', 'jump', 'attack1', 'attack2', 'attack3', 'heavy', 'roll', 'hurt', 'heal', 'death'],
         'husk': ['move', 'attack', 'hurt', 'death'],
         'sentinel': ['move', 'attack', 'hurt', 'death'],
         'spitter': ['move', 'attack', 'hurt', 'death'],
