@@ -1,5 +1,5 @@
 /* DARKSSS service worker: offline-first cache with network-first updates. */
-const VERSION = 'darksss-v3';
+const VERSION = 'darksss-v4';
 const PRECACHE = [
   './',
   './index.html',

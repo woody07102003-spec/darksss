@@ -229,16 +229,15 @@ def build_biped(spec, mats):
     for side, sy in (('legR', -hip_y), ('legL', hip_y)):
         hip = empty(side + '_up', pelvis, (0, sy, 0))
         rig[side + '_up'] = hip
-        add_mesh(side + '_thigh', 'cyl', (lr * 2, lr * 2, thigh), (0, 0, -thigh * 0.5), rim, hip)
+        add_mesh(side + '_thigh', 'cyl', (lr * 2.3, lr * 2.3, thigh), (0, 0, -thigh * 0.5), rim, hip)
         add_mesh(side + '_thigh_plate', 'cube', (lr * 1.1, lr * 1.9, thigh * 0.42), (lr * 0.65, 0, -thigh * 0.36), plate, hip)
         knee = empty(side + '_lo', hip, (0, 0, -thigh))
         rig[side + '_lo'] = knee
-        add_mesh(side + '_shin', 'cyl', (lr * 1.65, lr * 1.65, shin), (0, 0, -shin * 0.5), rim, knee)
-        add_mesh(side + '_greave', 'cyl', (lr * 1.95, lr * 1.9, shin * 0.74), (0.015 * u, 0, -shin * 0.42), plate, knee)
-        add_mesh(side + '_knee', 'sphere', (lr * 2.4, lr * 2.4, lr * 2.2), (0.03 * u, 0, 0), plate, knee)
-        add_mesh(side + '_knee_spike', 'cone', (lr * 1.0, lr * 1.0, lr * 1.5), (0.06 * u, 0, 0.02 * u), rim, knee, rot=(0, DEG(90), 0))
-        add_mesh(side + '_foot', 'cube', (0.27 * u, 0.15 * u, 0.09 * u), (0.07 * u, 0, -shin - 0.03 * u), rim, knee)
-        add_mesh(side + '_boot', 'cube', (0.24 * u, 0.16 * u, 0.10 * u), (0.055 * u, 0, -shin - 0.01 * u), plate, knee)
+        add_mesh(side + '_shin', 'cyl', (lr * 1.95, lr * 1.95, shin), (0, 0, -shin * 0.5), rim, knee)
+        add_mesh(side + '_greave', 'cyl', (lr * 2.25, lr * 2.2, shin * 0.74), (0.015 * u, 0, -shin * 0.42), plate, knee)
+        add_mesh(side + '_knee', 'sphere', (lr * 2.7, lr * 2.7, lr * 2.5), (0.03 * u, 0, 0), plate, knee)
+        add_mesh(side + '_foot', 'cube', (0.30 * u, 0.16 * u, 0.11 * u), (0.07 * u, 0, -shin - 0.03 * u), rim, knee)
+        add_mesh(side + '_boot', 'cube', (0.27 * u, 0.18 * u, 0.12 * u), (0.055 * u, 0, -shin - 0.01 * u), plate, knee)
 
     # --- head: skull + jaw/neck ---
     neck = spec.get('neck', 0.1) * u
@@ -258,14 +257,14 @@ def build_biped(spec, mats):
     for side, sy in (('armR', -shoulder_y), ('armL', shoulder_y * 0.88)):
         sh = empty(side + '_up', torso, (0, sy, tl * 0.86))
         rig[side + '_up'] = sh
-        add_mesh(side + '_shoulder', 'sphere', (ar * 3.3, ar * 3.3, ar * 2.9), (0, 0, 0), plate, sh)
-        add_mesh(side + '_upper', 'cyl', (ar * 2, ar * 2, upper), (0, 0, -upper * 0.5), rim, sh)
+        add_mesh(side + '_shoulder', 'sphere', (ar * 3.6, ar * 3.6, ar * 3.1), (0, 0, 0), plate, sh)
+        add_mesh(side + '_upper', 'cyl', (ar * 2.2, ar * 2.2, upper), (0, 0, -upper * 0.5), rim, sh)
         el = empty(side + '_lo', sh, (0, 0, -upper))
         rig[side + '_lo'] = el
-        add_mesh(side + '_elbow', 'sphere', (ar * 1.9, ar * 1.9, ar * 1.9), (0, 0, 0), rim, el)
-        add_mesh(side + '_fore', 'cone', (ar * 1.9, ar * 1.9, fore), (0, 0, -fore * 0.5), rim, el)
-        add_mesh(side + '_bracer', 'cyl', (ar * 2.25, ar * 2.25, fore * 0.52), (0, 0, -fore * 0.62), plate, el)
-        add_mesh(side + '_hand', 'sphere', (ar * 2.2, ar * 2.0, ar * 2.5), (0.01 * u, 0, -fore), rim, el)
+        add_mesh(side + '_elbow', 'sphere', (ar * 2.1, ar * 2.1, ar * 2.1), (0, 0, 0), rim, el)
+        add_mesh(side + '_fore', 'cone', (ar * 2.15, ar * 2.15, fore), (0, 0, -fore * 0.5), rim, el)
+        add_mesh(side + '_bracer', 'cyl', (ar * 2.5, ar * 2.5, fore * 0.52), (0, 0, -fore * 0.62), plate, el)
+        add_mesh(side + '_hand', 'sphere', (ar * 2.6, ar * 2.3, ar * 2.8), (0.01 * u, 0, -fore), rim, el)
     return rig
 
 
@@ -398,12 +397,12 @@ def build_hound(spec, mats):
     rig['_pelvis_z'] = spec['body_z'] * u
     bl = spec['body_len'] * u
     # gaunt torso: ribcage rings, exposed spine, tattered skin
-    add_mesh('body', 'sphere', (bl, 0.36 * u, 0.36 * u), (0, 0, 0), rim, body)
-    add_mesh('chest', 'sphere', (0.44 * u, 0.44 * u, 0.46 * u), (bl * 0.3, 0, 0.03 * u), plate, body)
+    add_mesh('body', 'sphere', (bl, 0.42 * u, 0.42 * u), (0, 0, 0), rim, body)
+    add_mesh('chest', 'sphere', (0.50 * u, 0.50 * u, 0.50 * u), (bl * 0.3, 0, 0.03 * u), plate, body)
     for i in range(4):
         rx = bl * (0.14 - i * 0.16)
-        add_mesh('rib%d' % i, 'cyl', (0.46 * u, 0.46 * u, 0.06 * u), (rx, 0, 0.0), plate, body, rot=(DEG(90), 0, 0))
-    add_mesh('rib_cage', 'sphere', (0.52 * u, 0.46 * u, 0.42 * u), (bl * 0.24, 0, 0.0), rim, body)
+        add_mesh('rib%d' % i, 'cyl', (0.50 * u, 0.50 * u, 0.06 * u), (rx, 0, 0.0), plate, body, rot=(DEG(90), 0, 0))
+    add_mesh('rib_cage', 'sphere', (0.60 * u, 0.54 * u, 0.50 * u), (bl * 0.24, 0, 0.0), rim, body)
     # spine ridge spikes
     for i in range(5):
         add_mesh('ridge%d' % i, 'cone', (0.11 * u, 0.1 * u, 0.32 * u), (bl * (0.32 - i * 0.16), 0, 0.26 * u), rim, body, rot=(0, DEG(-25 + i * 8), 0))
@@ -414,9 +413,9 @@ def build_hound(spec, mats):
     add_mesh('neck', 'cyl', (0.26 * u, 0.28 * u, 0.34 * u), (bl * 0.42 + 0.1 * u, 0, 0.06 * u), rim, body, rot=(0, DEG(74), 0))
     head = empty('head', body, (bl * 0.5 + 0.13 * u, 0, 0.12 * u))
     rig['head'] = head
-    add_mesh('skull', 'sphere', (0.36 * u, 0.3 * u, 0.3 * u), (0.06 * u, 0, 0), plate, head)
-    add_mesh('brow', 'cube', (0.16 * u, 0.28 * u, 0.08 * u), (0.16 * u, 0, 0.12 * u), rim, head)
-    add_mesh('snout', 'cone', (0.22 * u, 0.2 * u, 0.4 * u), (0.34 * u, 0, -0.04 * u), plate, head, rot=(0, DEG(82), 0))
+    add_mesh('skull', 'sphere', (0.42 * u, 0.34 * u, 0.34 * u), (0.06 * u, 0, 0), plate, head)
+    add_mesh('brow', 'cube', (0.16 * u, 0.30 * u, 0.09 * u), (0.16 * u, 0, 0.13 * u), rim, head)
+    add_mesh('snout', 'cone', (0.26 * u, 0.24 * u, 0.46 * u), (0.36 * u, 0, -0.04 * u), plate, head, rot=(0, DEG(82), 0))
     jaw = empty('jaw', head, (0.14 * u, 0, -0.1 * u))
     rig['jaw'] = jaw
     add_mesh('jaw_m', 'cube', (0.34 * u, 0.2 * u, 0.09 * u), (0.18 * u, 0, -0.06 * u), rim, jaw)
@@ -436,12 +435,12 @@ def build_hound(spec, mats):
     for key, lx, sy in (('legR_up', bl * 0.3, -0.16), ('legL_up', bl * 0.26, 0.16), ('armR_up', -bl * 0.32, -0.15), ('armL_up', -bl * 0.28, 0.15)):
         hip = empty(key, body, (lx * u, sy * u, -0.1 * u))
         rig[key] = hip
-        add_mesh(key + '_thigh', 'cyl', (0.13 * u, 0.13 * u, 0.4 * u), (0, 0, -0.2 * u), rim, hip)
-        add_mesh(key + '_plate', 'sphere', (0.16 * u, 0.15 * u, 0.2 * u), (0.02 * u, 0, -0.08 * u), plate, hip)
+        add_mesh(key + '_thigh', 'cyl', (0.16 * u, 0.16 * u, 0.42 * u), (0, 0, -0.21 * u), rim, hip)
+        add_mesh(key + '_plate', 'sphere', (0.20 * u, 0.18 * u, 0.24 * u), (0.02 * u, 0, -0.08 * u), plate, hip)
         knee = empty(key + '_lo', hip, (0, 0, -0.4 * u))
         rig[key + '_lo'] = knee
-        add_mesh(key + '_shin', 'cyl', (0.09 * u, 0.09 * u, 0.36 * u), (0, 0, -0.18 * u), rim, knee)
-        add_mesh(key + '_paw', 'sphere', (0.18 * u, 0.14 * u, 0.1 * u), (0.04 * u, 0, -0.37 * u), rim, knee)
+        add_mesh(key + '_shin', 'cyl', (0.115 * u, 0.115 * u, 0.38 * u), (0, 0, -0.19 * u), rim, knee)
+        add_mesh(key + '_paw', 'sphere', (0.22 * u, 0.17 * u, 0.12 * u), (0.04 * u, 0, -0.38 * u), rim, knee)
         for k in range(2):
             add_mesh(key + '_claw%d' % k, 'cone', (0.04 * u, 0.04 * u, 0.1 * u), (0.12 * u, (k - 0.5) * 0.07 * u, -0.38 * u), plate, knee, rot=(0, DEG(105), 0))
     return rig
@@ -537,42 +536,38 @@ def build_character(char):
     cloth = mats['cloth']
 
     if char == 'hero':
-        spec = {'unit': 1.0, 'pelvis_z': 1.16, 'torso_len': 0.82, 'torso_w': 0.33, 'torso_d': 0.28,
-                'thigh': 0.60, 'shin': 0.55, 'upper': 0.55, 'fore': 0.52, 'head_r': 0.165, 'neck': 0.1,
-                'arm_r': 0.072, 'leg_r': 0.085, 'shoulder_y': 0.2, 'hip_y': 0.13}
+        # Readable knight: big pointed hood, broad pauldrons, breastplate, tunic skirt, long ragged cape, big blade.
+        spec = {'unit': 1.0, 'pelvis_z': 1.12, 'torso_len': 0.88, 'torso_w': 0.46, 'torso_d': 0.38,
+                'thigh': 0.56, 'shin': 0.50, 'upper': 0.52, 'fore': 0.48, 'head_r': 0.19, 'neck': 0.07,
+                'arm_r': 0.088, 'leg_r': 0.105, 'shoulder_y': 0.30, 'hip_y': 0.16}
         rig = build_biped(spec, mats)
         rig['_hand_z'] = spec['fore']
         rig['_head_center'] = spec['head_r'] * 0.95
-        torso = rig['torso']; head = rig['head']
+        torso = rig['torso']; head = rig['head']; pelvis = rig['pelvis']
         _shade_boot_add(rig, mats, spec, 1.0)
-        _pauldrons(rig, mats, spec, 1.0, scale=0.95)
+        _pauldrons(rig, mats, spec, 1.0, scale=1.30)
         _greaves_hands(rig, mats, spec)
-        # cuirass overlay + chest strap + gorget detail
-        add_mesh('cuirass', 'cube', (0.07, 0.31, 0.44), (0.16, 0, 0.46), plate, torso)
-        add_mesh('strap', 'cube', (0.06, 0.34, 0.09), (0.05, 0, 0.60), cloth, torso, rot=(0, DEG(-24), 0))
-        add_mesh('gorget_trim', 'cube', (0.24, 0.24, 0.04), (0.02, 0, 0.86), rim, torso)
-        # belt flask + pouch
-        add_mesh('pouch', 'cube', (0.12, 0.10, 0.15), (0.02, -0.17, 0.08), cloth, torso)
-        add_mesh('flask_belt', 'sphere', (0.11, 0.11, 0.15), (-0.02, -0.19, 0.16), mat_emission('em_beltflask', (1.0, 0.68, 0.34), 2.2), torso)
-        # hood with peak, cowl scarf, face mask + visor slit
-        add_mesh('hood', 'cone', (0.50, 0.46, 0.50), (-0.02, 0, 0.30), cloth, head, rot=(0, DEG(-10), 0))
-        add_mesh('hood_peak', 'cone', (0.22, 0.20, 0.30), (-0.13, 0, 0.26), cloth, head, rot=(0, DEG(-58), 0))
-        add_mesh('hood_rim', 'cube', (0.07, 0.40, 0.07), (0.12, 0, 0.50), rim, head, rot=(0, DEG(-22), 0))
-        add_mesh('scarf', 'cube', (0.30, 0.30, 0.12), (-0.01, 0, 0.06), cloth, torso)
-        add_mesh('mask', 'cube', (0.12, 0.22, 0.20), (0.13, 0, 0.14), plate, head)
-        add_mesh('mask_ridge', 'cube', (0.05, 0.05, 0.22), (0.19, 0, 0.14), rim, head)
-        # ragged cape
-        add_cape(rig, mats, size=(0.54, 0.07, 1.08), loc=(-0.18, 0.03, 0.62), strips=5)
-        # ember blade (cold edge) + hand flask
-        add_weapon_blade(rig, mats, blade_len=0.98, blade_h=0.06, color=pal['blade'], strength=pal['blade_strength'])
-        add_flask(rig, mats, color=(1.0, 0.68, 0.34))
-        add_eyes(rig, mats, color=(0.72, 0.92, 1.0), strength=3.4, size=(0.07, 0.04, 0.03))
+        # breastplate (one bold convex shape) + gorget + tunic skirt
+        add_mesh('cuirass', 'sphere', (0.52, 0.44, 0.58), (0.07, 0, 0.50), plate, torso)
+        add_mesh('gorget', 'cyl', (0.28, 0.42, 0.14), (0.02, 0, 0.84), plate, torso)
+        add_mesh('tunic', 'cone', (0.64, 0.56, 0.62), (-0.01, 0, 0.0), cloth, pelvis, rot=(0, DEG(180), 0))
+        # big pointed hood with a brim + face plate
+        add_mesh('hood', 'cone', (0.64, 0.60, 0.64), (-0.04, 0, 0.30), cloth, head, rot=(0, DEG(-12), 0))
+        add_mesh('hood_tip', 'cone', (0.26, 0.24, 0.34), (-0.17, 0, 0.43), cloth, head, rot=(0, DEG(-54), 0))
+        add_mesh('hood_rim', 'cube', (0.09, 0.50, 0.09), (0.15, 0, 0.40), rim, head, rot=(0, DEG(-26), 0))
+        add_mesh('mask', 'cube', (0.13, 0.26, 0.26), (0.15, 0, 0.11), plate, head)
+        # long ragged cape
+        add_cape(rig, mats, size=(0.66, 0.08, 1.16), loc=(-0.22, 0.03, 0.62), strips=5)
+        # ember blade (cold edge)
+        add_weapon_blade(rig, mats, blade_len=1.06, blade_h=0.072, color=pal['blade'], strength=pal['blade_strength'])
+        add_eyes(rig, mats, color=(0.72, 0.92, 1.0), strength=3.6, size=(0.09, 0.05, 0.035))
         return rig
 
     if char == 'husk':
-        spec = {'unit': 1.0, 'pelvis_z': 0.94, 'torso_len': 0.74, 'torso_w': 0.32, 'torso_d': 0.28,
-                'thigh': 0.5, 'shin': 0.46, 'upper': 0.66, 'fore': 0.68, 'head_r': 0.14, 'neck': 0.08,
-                'arm_r': 0.055, 'leg_r': 0.058, 'shoulder_y': 0.22, 'hip_y': 0.11}
+        # Hunched ghoul: humped back, long arms with big claws, gaping jaw, ragged loincloth.
+        spec = {'unit': 1.0, 'pelvis_z': 0.98, 'torso_len': 0.80, 'torso_w': 0.44, 'torso_d': 0.38,
+                'thigh': 0.48, 'shin': 0.44, 'upper': 0.66, 'fore': 0.68, 'head_r': 0.16, 'neck': 0.05,
+                'arm_r': 0.07, 'leg_r': 0.085, 'shoulder_y': 0.26, 'hip_y': 0.14}
         rig = build_biped(spec, mats)
         rig['_hand_z'] = spec['fore']
         rig['_head_center'] = spec['head_r'] * 0.95
@@ -581,88 +576,82 @@ def build_character(char):
         # long claws on both hands
         for el, side in ((rig['armR_lo'], 'r'), (rig['armL_lo'], 'l')):
             for k in (-1, 0, 1):
-                add_mesh('claw' + side + str(k), 'cone', (0.05, 0.05, 0.36),
-                         (0.05 + abs(k) * 0.02, k * 0.055, -spec['fore'] - 0.17), em, el, rot=(0, DEG(160), 0))
-        # exposed collarbone + ribs + hunched spine
-        add_mesh('clavicle', 'cube', (0.30, 0.30, 0.04), (0.03, 0, 0.66), plate, torso)
+                add_mesh('claw' + side + str(k), 'cone', (0.075, 0.075, 0.48),
+                         (0.06 + abs(k) * 0.02, k * 0.06, -spec['fore'] - 0.21), em, el, rot=(0, DEG(158), 0))
+        # big hunched hump + forward shoulder mass
+        add_mesh('hump', 'sphere', (0.58, 0.52, 0.50), (-0.12, 0, 0.62), cloth, torso)
+        add_mesh('shoulders_mass', 'sphere', (0.50, 0.60, 0.32), (0.04, 0, 0.74), cloth, torso)
+        # gaping jaw: lower + upper plate around a dim ember maw
+        add_mesh('jaw_m', 'cube', (0.20, 0.22, 0.12), (0.12, 0, -0.02), plate, head)
+        add_mesh('skull_top', 'cube', (0.20, 0.24, 0.10), (0.12, 0, 0.24), plate, head)
+        add_mesh('maw_glow', 'sphere', (0.14, 0.16, 0.10), (0.16, 0, 0.11), mat_emission('em_maw_h', pal['glow'], 1.8), head)
+        # ragged loincloth strips
         for i in range(3):
-            add_mesh('rib_h%d' % i, 'cube', (0.05, 0.26, 0.035), (0.15, 0, 0.52 - i * 0.09), plate, torso, rot=(0, DEG(-14 - i * 4), 0))
-        add_mesh('spine', 'cone', (0.14, 0.12, 0.38), (-0.12, 0, 0.72), rim, torso, rot=(0, DEG(-22), 0))
-        add_mesh('spine2', 'cone', (0.11, 0.1, 0.26), (-0.2, 0, 0.48), rim, torso, rot=(0, DEG(-40), 0))
-        # tattered loincloth strips
-        for i in range(4):
-            add_mesh('tatter%d' % i, 'cone', (0.16, 0.10, 0.42 + (i % 2) * 0.1),
-                     (-0.02 + (i - 1.5) * 0.07, -0.06, 0.06), cloth, rig['pelvis'], rot=(0, DEG(176 + (i % 2) * 8), 0))
-        # skull-like jaw + hood shreds
-        add_mesh('jaw', 'cube', (0.12, 0.16, 0.10), (0.10, 0, 0.06), plate, head)
-        add_mesh('hood_shred', 'cone', (0.30, 0.28, 0.30), (-0.06, 0, 0.24), cloth, head, rot=(0, DEG(-34), 0))
-        add_eyes(rig, mats, color=pal['glow'], strength=3.6, size=(0.075, 0.035, 0.04))
+            add_mesh('tatter%d' % i, 'cone', (0.24, 0.10, 0.56 + (i % 2) * 0.08),
+                     (-0.04 + (i - 1) * 0.13, -0.06, 0.04), cloth, rig['pelvis'], rot=(0, DEG(178 + (i % 2) * 8), 0))
+        add_eyes(rig, mats, color=pal['glow'], strength=3.6, size=(0.08, 0.035, 0.045))
         return rig
 
     if char == 'sentinel':
-        spec = {'unit': 1.0, 'pelvis_z': 1.1, 'torso_len': 0.86, 'torso_w': 0.44, 'torso_d': 0.36,
-                'thigh': 0.58, 'shin': 0.54, 'upper': 0.56, 'fore': 0.54, 'head_r': 0.16, 'neck': 0.08,
-                'arm_r': 0.075, 'leg_r': 0.085, 'shoulder_y': 0.28, 'hip_y': 0.15}
+        # Stocky shield-bearer: big tower shield with a glowing slit, bucket helm with crest, flanged mace.
+        spec = {'unit': 1.0, 'pelvis_z': 1.06, 'torso_len': 0.86, 'torso_w': 0.50, 'torso_d': 0.42,
+                'thigh': 0.54, 'shin': 0.50, 'upper': 0.52, 'fore': 0.48, 'head_r': 0.175, 'neck': 0.07,
+                'arm_r': 0.085, 'leg_r': 0.105, 'shoulder_y': 0.31, 'hip_y': 0.17}
         rig = build_biped(spec, mats)
         rig['_hand_z'] = spec['fore']
         rig['_head_center'] = spec['head_r'] * 0.95
         torso = rig['torso']; head = rig['head']
         _shade_boot_add(rig, mats, spec, 1.0)
-        _pauldrons(rig, mats, spec, 1.0, scale=1.1)
+        _pauldrons(rig, mats, spec, 1.0, scale=1.15)
         _greaves_hands(rig, mats, spec)
-        # closed helm with crest, visor and gorget
-        add_mesh('helm', 'cone', (0.40, 0.38, 0.38), (0, 0, 0.32), plate, head)
-        add_mesh('crest', 'cube', (0.07, 0.06, 0.34), (-0.02, 0, 0.58), rim, head, rot=(0, DEG(-18), 0))
-        add_mesh('visor', 'cube', (0.06, 0.26, 0.05), (0.17, 0, 0.20), rim, head)
-        add_mesh('cheek_l', 'cube', (0.10, 0.06, 0.18), (0.08, 0.14, 0.12), plate, head)
-        add_mesh('cheek_r', 'cube', (0.10, 0.06, 0.18), (0.08, -0.14, 0.12), plate, head)
-        # ribbed tower shield strapped in front of the torso, board visible from the side camera
-        add_mesh('shield', 'cube', (0.50, 0.11, 1.02), (0.36, -0.19, 0.36), plate, torso)
+        # bucket helm with crest and glowing visor slit
+        add_mesh('helm', 'cone', (0.48, 0.44, 0.46), (0, 0, 0.32), plate, head)
+        add_mesh('crest', 'cube', (0.09, 0.07, 0.44), (-0.02, 0, 0.60), rim, head, rot=(0, DEG(-18), 0))
+        add_mesh('visor', 'cube', (0.07, 0.30, 0.055), (0.16, 0, 0.14), mat_emission('em_visor', pal['glow'], 2.6), head)
+        # big tower shield in front of the torso
+        add_mesh('shield', 'cube', (0.64, 0.12, 1.26), (0.44, -0.21, 0.40), plate, torso)
         for i in range(3):
-            add_mesh('shield_rib%d' % i, 'cube', (0.42, 0.06, 0.07), (0.36, -0.26, 0.68 - i * 0.28), rim, torso)
-        add_mesh('shield_rib_v', 'cube', (0.08, 0.06, 0.9), (0.36, -0.26, 0.36), rim, torso)
-        add_mesh('shield_boss', 'sphere', (0.17, 0.16, 0.17), (0.36, -0.27, 0.42), rim, torso)
-        add_mesh('shield_glow', 'cube', (0.36, 0.05, 0.10), (0.36, -0.265, 0.78), mat_emission('em_shield', pal['glow'], 2.0), torso)
-        add_mesh('shield_top', 'cone', (0.50, 0.11, 0.22), (0.36, -0.19, 0.98), plate, torso)
-        add_mesh('shield_bottom', 'cone', (0.50, 0.11, 0.22), (0.36, -0.19, -0.26), plate, torso, rot=(0, DEG(180), 0))
+            add_mesh('shield_rib%d' % i, 'cube', (0.56, 0.06, 0.08), (0.44, -0.29, 0.80 - i * 0.34), rim, torso)
+        add_mesh('shield_rib_v', 'cube', (0.10, 0.06, 1.10), (0.44, -0.29, 0.40), rim, torso)
+        add_mesh('shield_boss', 'sphere', (0.24, 0.18, 0.24), (0.44, -0.30, 0.44), rim, torso)
+        add_mesh('shield_glow', 'cube', (0.46, 0.05, 0.12), (0.44, -0.295, 0.94), mat_emission('em_shield', pal['glow'], 2.0), torso)
+        add_mesh('shield_top', 'cone', (0.64, 0.12, 0.26), (0.44, -0.21, 1.12), plate, torso)
+        add_mesh('shield_bottom', 'cone', (0.64, 0.12, 0.26), (0.44, -0.21, -0.34), plate, torso, rot=(0, DEG(180), 0))
         # flanged mace in the right hand
         w = empty('weapon', rig['armR_lo'], (0.04, -0.02, -spec['fore']))
         rig['weapon'] = w
-        add_mesh('mace_handle', 'cyl', (0.06, 0.06, 0.5), (0.22, 0, 0), cloth, w, rot=(0, DEG(90), 0))
-        add_mesh('mace_head', 'cube', (0.30, 0.24, 0.28), (0.52, 0, 0), plate, w)
-        add_mesh('mace_glow', 'cube', (0.2, 0.26, 0.1), (0.52, 0, 0), mat_emission('em_mace', pal['glow'], 2.4), w)
+        add_mesh('mace_handle', 'cyl', (0.07, 0.07, 0.56), (0.25, 0, 0), cloth, w, rot=(0, DEG(90), 0))
+        add_mesh('mace_head', 'cube', (0.36, 0.26, 0.32), (0.58, 0, 0), plate, w)
+        add_mesh('mace_glow', 'cube', (0.22, 0.28, 0.12), (0.58, 0, 0), mat_emission('em_mace', pal['glow'], 2.4), w)
         for k in range(4):
-            add_mesh('mace_flange%d' % k, 'cube', (0.08, 0.30, 0.16), (0.52, 0, 0), rim, w, rot=(DEG(45 * k), 0, 0))
-        add_cape(rig, mats, size=(0.6, 0.07, 0.92), loc=(-0.24, 0.02, 0.62), strips=4)
-        add_eyes(rig, mats, color=pal['glow'], strength=3.2, size=(0.075, 0.03, 0.028))
+            add_mesh('mace_flange%d' % k, 'cube', (0.09, 0.32, 0.18), (0.58, 0, 0), rim, w, rot=(DEG(45 * k), 0, 0))
+        add_cape(rig, mats, size=(0.68, 0.07, 0.98), loc=(-0.26, 0.02, 0.62), strips=4)
+        add_eyes(rig, mats, color=pal['glow'], strength=3.4, size=(0.085, 0.03, 0.03))
         return rig
 
     if char == 'spitter':
-        spec = {'unit': 1.0, 'pelvis_z': 0.95, 'torso_len': 0.68, 'torso_w': 0.34, 'torso_d': 0.3,
-                'thigh': 0.46, 'shin': 0.44, 'upper': 0.5, 'fore': 0.48, 'head_r': 0.125, 'neck': 0.06,
-                'arm_r': 0.052, 'leg_r': 0.06, 'shoulder_y': 0.2, 'hip_y': 0.12}
+        # Bloated sack-on-legs: huge belly, glowing throat, back hump, tiny head with a glowing maw.
+        spec = {'unit': 1.0, 'pelvis_z': 0.90, 'torso_len': 0.72, 'torso_w': 0.44, 'torso_d': 0.40,
+                'thigh': 0.42, 'shin': 0.40, 'upper': 0.46, 'fore': 0.44, 'head_r': 0.15, 'neck': 0.05,
+                'arm_r': 0.06, 'leg_r': 0.085, 'shoulder_y': 0.24, 'hip_y': 0.15}
         rig = build_biped(spec, mats)
         rig['_hand_z'] = spec['fore']
         rig['_head_center'] = spec['head_r'] * 0.95
         torso = rig['torso']; head = rig['head']
         glow = mat_emission('em_tank', pal['glow'], 3.0)
-        # swollen belly + throat sac + back tank with hoses
-        add_mesh('belly', 'sphere', (0.62, 0.58, 0.64), (0.14, 0, 0.28), rim, torso)
-        add_mesh('belly_plate', 'cube', (0.08, 0.36, 0.34), (0.36, 0, 0.28), plate, torso)
-        add_mesh('throat', 'sphere', (0.24, 0.26, 0.30), (0.12, 0, 0.72), glow, torso)
-        add_mesh('tank', 'sphere', (0.38, 0.38, 0.46), (-0.26, 0, 0.48), plate, torso)
-        add_mesh('tank_band', 'cyl', (0.40, 0.40, 0.05), (-0.26, 0, 0.48), rim, torso)
-        add_mesh('tank_glow', 'sphere', (0.12, 0.12, 0.12), (-0.42, 0, 0.56), glow, torso)
-        add_mesh('hose', 'cyl', (0.045, 0.045, 0.44), (-0.14, -0.08, 0.30), rim, torso, rot=(0, DEG(-58), 0))
-        # hunched hood + respirator mask
-        add_mesh('hood', 'sphere', (0.34, 0.32, 0.30), (-0.04, 0, 0.18), cloth, head)
-        add_mesh('cowl', 'cone', (0.26, 0.24, 0.22), (-0.10, 0, 0.30), cloth, head, rot=(0, DEG(-40), 0))
-        add_mesh('respirator', 'cube', (0.12, 0.16, 0.12), (0.13, 0, 0.06), plate, head)
-        add_mesh('resp_glow', 'sphere', (0.06, 0.1, 0.06), (0.2, 0, 0.06), glow, head)
-        # ragged cloak strips
-        add_mesh('cloak_shred', 'cone', (0.46, 0.28, 0.8), (-0.12, 0, 0.20), cloth, torso, rot=(0, DEG(170), 0))
+        # big belly + back hump + glowing throat
+        add_mesh('belly', 'sphere', (0.90, 0.82, 0.86), (0.12, 0, 0.24), rim, torso)
+        add_mesh('belly_plate', 'sphere', (0.24, 0.44, 0.46), (0.40, 0, 0.28), plate, torso)
+        add_mesh('back_hump', 'sphere', (0.54, 0.46, 0.54), (-0.20, 0, 0.44), cloth, torso)
+        add_mesh('throat', 'sphere', (0.30, 0.30, 0.34), (0.14, 0, 0.74), glow, torso)
+        # hood + open glowing mouth
+        add_mesh('hood', 'sphere', (0.38, 0.36, 0.34), (-0.04, 0, 0.16), cloth, head)
+        add_mesh('mouth', 'sphere', (0.20, 0.22, 0.16), (0.14, 0, 0.04), glow, head)
+        add_mesh('cowl', 'cone', (0.30, 0.26, 0.24), (-0.12, 0, 0.30), cloth, head, rot=(0, DEG(-40), 0))
+        # ragged cloak panel
+        add_mesh('cloak_shred', 'cone', (0.52, 0.30, 0.9), (-0.14, 0, 0.20), cloth, torso, rot=(0, DEG(170), 0))
         add_weapon_cannon(rig, mats, color=pal['glow'])
-        add_eyes(rig, mats, color=pal['glow'], strength=3.2, size=(0.065, 0.03, 0.03))
+        add_eyes(rig, mats, color=pal['glow'], strength=3.2, size=(0.07, 0.032, 0.032))
         return rig
 
     if char == 'hound':
@@ -670,16 +659,16 @@ def build_character(char):
         return build_hound(spec, mats)
 
     if char == 'warden':
-        spec = {'unit': 1.32, 'pelvis_z': 1.12, 'torso_len': 0.9, 'torso_w': 0.42, 'torso_d': 0.36,
-                'thigh': 0.58, 'shin': 0.54, 'upper': 0.6, 'fore': 0.56, 'head_r': 0.155, 'neck': 0.09,
-                'arm_r': 0.08, 'leg_r': 0.09, 'shoulder_y': 0.27, 'hip_y': 0.15}
+        spec = {'unit': 1.32, 'pelvis_z': 1.12, 'torso_len': 0.9, 'torso_w': 0.50, 'torso_d': 0.42,
+                'thigh': 0.58, 'shin': 0.54, 'upper': 0.6, 'fore': 0.56, 'head_r': 0.175, 'neck': 0.09,
+                'arm_r': 0.098, 'leg_r': 0.11, 'shoulder_y': 0.30, 'hip_y': 0.17}
         rig = build_biped(spec, mats)
         u = spec['unit']
         rig['_hand_z'] = spec['fore']
         rig['_head_center'] = spec['head_r'] * 0.95
         torso = rig['torso']; head = rig['head']
         _shade_boot_add(rig, mats, spec, u)
-        _pauldrons(rig, mats, spec, u, scale=1.0, spikes=True)
+        _pauldrons(rig, mats, spec, u, scale=1.25, spikes=True)
         _greaves_hands(rig, mats, spec)
         # horned helm + visor
         for sgn in (-1, 1):
@@ -701,9 +690,9 @@ def build_character(char):
         return rig
 
     if char == 'boss':
-        spec = {'unit': 2.02, 'pelvis_z': 1.18, 'torso_len': 0.92, 'torso_w': 0.46, 'torso_d': 0.4,
-                'thigh': 0.6, 'shin': 0.56, 'upper': 0.68, 'fore': 0.62, 'head_r': 0.17, 'neck': 0.1,
-                'arm_r': 0.07, 'leg_r': 0.085, 'shoulder_y': 0.3, 'hip_y': 0.17}
+        spec = {'unit': 2.02, 'pelvis_z': 1.18, 'torso_len': 0.92, 'torso_w': 0.54, 'torso_d': 0.46,
+                'thigh': 0.6, 'shin': 0.56, 'upper': 0.68, 'fore': 0.62, 'head_r': 0.19, 'neck': 0.1,
+                'arm_r': 0.085, 'leg_r': 0.10, 'shoulder_y': 0.34, 'hip_y': 0.19}
         rig = build_biped(spec, mats)
         u = spec['unit']
         rig['_hand_z'] = spec['fore']
@@ -712,7 +701,7 @@ def build_character(char):
         glow = mat_emission('em_core_boss', pal['glow'], 3.2)
         cold = mat_emission('em_eyes_boss', (0.72, 0.9, 0.96), 3.4)
         _shade_boot_add(rig, mats, spec, u)
-        _pauldrons(rig, mats, spec, u, scale=1.15, spikes=True)
+        _pauldrons(rig, mats, spec, u, scale=1.3, spikes=True)
         _greaves_hands(rig, mats, spec)
         # long layered robe to the floor + ragged hem + tabard panels
         add_mesh('robe', 'cone', (1.05 * u, 0.95 * u, 1.25 * u), (0, 0, -0.56 * u), cloth, pelvis, rot=(0, DEG(180), 0))
