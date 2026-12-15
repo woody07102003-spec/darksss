@@ -63,8 +63,10 @@ export class Renderer {
     this.canvas.style.width = `${vw}px`;
     this.canvas.style.height = `${vh}px`;
     this.groundY = Math.round(this.H * 0.815);
+    // Drop cached background canvases; the next draw() rebuilds them via getBg(def) at the new size.
+    // NB: lastBiome holds the biome KEY (string) — never pass it to buildBackground(def) here.
     this.bg.clear();
-    if (this.lastBiome) this.bg.set(this.lastBiome, this.buildBackground(this.lastBiome));
+    this.lastBiome = null;
   }
 
   // Resolve CSS env(safe-area-inset-*) in px (notch / home indicator); zeros on desktop.
@@ -324,9 +326,9 @@ export class Renderer {
   }
 
   getBg(def) {
-    if (this.lastBiome !== def.key) {
+    if (this.lastBiome !== def.key || !this.bg.has(def.key)) {
       this.lastBiome = def.key;
-      if (!this.bg.has(def.key)) this.bg.set(def.key, this.buildBackground(def));
+      this.bg.set(def.key, this.buildBackground(def));
     }
     return this.bg.get(def.key);
   }

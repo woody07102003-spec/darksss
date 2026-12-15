@@ -182,6 +182,28 @@ try {
   console.log('[state] run start', JSON.stringify(await state()));
   await shot('03-run-start');
 
+  // regression: iOS Safari fires `resize` after the first frames (address bar collapse / rotation).
+  // resize() drops the cached backgrounds; the next draw must rebuild them at the new size.
+  // Used to pass the biome KEY (string) into buildBackground(def) → TypeError → black world forever.
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+  await sleep(500);
+  const afterResize = await page.evaluate(() => {
+    const r = window.__darksss.app.renderer;
+    const c = r.canvas;
+    const g = c.getContext('2d');
+    let maxSum = 0;
+    for (const fx of [0.25, 0.5, 0.75]) {
+      const d = g.getImageData(Math.round(c.width * fx), Math.round(c.height * 0.45), 1, 1).data;
+      maxSum = Math.max(maxSum, d[0] + d[1] + d[2]);
+    }
+    return { biome: r.lastBiome, bgs: r.bg.size, maxSum };
+  });
+  console.log('[check] resize after first draw:', JSON.stringify(afterResize));
+  if (afterResize.bgs < 1 || afterResize.maxSum < 30) {
+    errors.push(`resize after first draw: world not redrawn ${JSON.stringify(afterResize)}`);
+  }
+  await shot('03b-after-resize');
+
   // walk to the right to trigger combat
   await walkRight(950);
   await sleep(250);

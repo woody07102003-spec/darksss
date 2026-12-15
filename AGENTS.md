@@ -44,3 +44,10 @@
   бот-метрики и скриншоты в `docs/REPORT.md` §«Итерация 2». Скиллы: superpowers (using-superpowers, writing-plans,
   verification-before-completion, TDD/red-green), blender (core/render pipeline, dark-gritty-mood, genre-soulslike),
   gamedev (game-ui-ux, game-feel, save-systems, camera-systems), playwright (web_check/shoot_docs).
+- 2026-12-15 — итерации 2.1–2.2 (по отзывам после игры): починен «дрожащий» бег (множитель ×2.4 в
+  `playerAnim`, run 12 кадров @18 fps, idle 6 @5 fps), добавлен прыжок-хоп через шипы/пилы (5-я гекс-кнопка,
+  W/↑, анимация jump 7 кадров, 88 тестов), модели героя/врагов переделаны в Blender в читаемые архетипы
+  (толстые конечности, убраны мелкие гаджеты; атлас 3952×1816, 161 кадр).
+- 2026-12-15 — итерация 2.3 (iOS): найден и починен краш фона при `resize` (`buildBackground` получал строковый
+  ключ биома вместо `def` → TypeError → чёрный мир на iPhone); регрессия в `tools/web_check.mjs` (искусственный
+  resize после старта забега), `sw.js` → `darksss-v5`. Подробности и доказательства — `docs/REPORT.md`.

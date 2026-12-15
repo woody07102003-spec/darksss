@@ -567,3 +567,43 @@ $ node tools/shoot_docs.mjs           → victory, wall 84s, === errors (0) ===
 - Это всё ещё процедурные примитивы (bpy), не скульпты: при сильном приближении видна «конструкторская» природа.
 - Спрайт оружия один на все три архетипа (из итерации 2).
 
+
+# Итерация 2.3 — починка чёрного мира на iPhone (найдено по скрину с устройства)
+
+Дата: 2026-12-15. Скрин с iPhone 12 Pro Max (iOS 27.2.1): красная плашка
+`TypeError: undefined is not an object (evaluating '[c0, c1, c2]')` в `render.js:100:11`,
+стек `resize@render.js:67` ← обработчик `window.resize` (`main.js:551`).
+
+## Причина
+
+- `Renderer.getBg(def)` записывал в `this.lastBiome` **ключ** биома (строку, `def.key`).
+- `Renderer.resize()` вызывал `this.buildBackground(this.lastBiome)` — то есть передавал
+  строку туда, где ждут объект `def` → `const [c0, c1, c2] = def.bg` падал (`def.bg === undefined`).
+- `resize()` уже успевал сделать `this.bg.clear()` и обнулить канвас, а `getBg()` проверял только
+  `this.lastBiome !== def.key` (они равны) и не пересоздавал фон → `bg.get()` = `undefined` →
+  `draw()` каждый кадр падал на `bg.far` → канвас навсегда чёрный, HUD оставался статичным.
+- В Chromium (844×390, фиксированный вьюпорт) `resize` после первого кадра не приходит — поэтому
+  все прежние проверки были зелёными. На iOS Safari/standalone `resize` приходит после старта
+  (скрытие адресной строки, оурентация, safe-area) — отсюда «чёрный мир только на айфоне».
+
+## Исправление
+
+- `render.js::resize()`: `this.lastBiome = null` вместо вызова `buildBackground(...)`; фон
+  пересобирается на следующем `draw()` через `getBg(def)` с настоящим `def`.
+- `render.js::getBg()`: условие `this.lastBiome !== def.key || !this.bg.has(def.key)` —
+  отсутствующий кэш теперь всегда пересоздаётся.
+- `tools/web_check.mjs`: регрессия — после старта забега шлёт `window.dispatchEvent(new Event('resize'))`,
+  проверяет `bg.size >= 1` и непустой пиксель канваса (`03b-after-resize.png`).
+- `sw.js`: VERSION → `darksss-v5` (обновление PWA-кэша).
+
+## Доказательства
+
+```
+# мини-репро (Chromium, resize после старта забега):
+OLD: {"biome":"workshop","bgs":0} errors 39  → BROKEN
+     pageerror: undefined is not iterable / Cannot read properties of undefined (reading 'far')
+NEW: {"biome":"workshop","bgs":1} errors 0   → ok (world redrawn)
+$ node --test tools/test_*.js        → 88/88 pass
+$ node tools/web_check.mjs           → [check] resize after first draw: {"biome":"workshop","bgs":1,"maxSum":79}
+                                       === console errors (0) ===
+```
