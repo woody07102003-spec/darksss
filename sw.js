@@ -1,5 +1,8 @@
-/* DARKSSS service worker: offline-first cache with network-first updates. */
-const VERSION = 'darksss-v5';
+/* DARKSSS service worker: offline-first cache with network-first updates.
+   NB: GitHub Pages serves assets with Cache-Control: max-age=600, so a plain fetch(req) can be
+   answered from the browser HTTP cache with an OLD file. Always fetch with cache:'reload' so the
+   network-first path really reaches the server (and refreshes the SW cache too). */
+const VERSION = 'darksss-v6';
 const PRECACHE = [
   './',
   './index.html',
@@ -32,7 +35,7 @@ const PRECACHE = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()).catch((e) => {
+    caches.open(VERSION).then((cache) => cache.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()).catch((e) => {
       console.warn('[sw] precache failed', e);
       return self.skipWaiting();
     })
@@ -51,7 +54,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'reload' })
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
